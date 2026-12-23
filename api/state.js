@@ -1,4 +1,4 @@
-import { casState, getState, getVersion, pinOk, fail } from './_lib/store.js';
+import { casState, getState, getIfChanged, pinOk, fail } from './_lib/store.js';
 
 // GET  /api/state?since=N  -> {v, state} or {v, unchanged:true}
 // POST /api/state {base, state} -> {v} | 409 {v, state}
@@ -7,10 +7,7 @@ export default async function handler(req, res) {
   try {
     if (req.method === 'GET') {
       const since = req.query.since;
-      if (since !== undefined && (await getVersion()) === Number(since)) {
-        return res.json({ v: Number(since), unchanged: true });
-      }
-      return res.json(await getState());
+      return res.json(since !== undefined ? await getIfChanged(since) : await getState());
     }
     if (req.method === 'POST') {
       if (!pinOk(req, res)) return;

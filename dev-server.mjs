@@ -13,7 +13,7 @@ http.createServer(async (req, res) => {
   const fn = routes[url.pathname];
   if (!fn) {
     if (url.pathname !== '/' && url.pathname !== '/index.html') { res.writeHead(404).end(); return; }
-    res.writeHead(200, { 'Content-Type': 'text/html' }).end(await readFile('index.html'));
+    res.writeHead(200, { 'Content-Type': 'text/html', 'Cache-Control': 'no-store' }).end(await readFile('index.html'));
     return;
   }
   let body = '';

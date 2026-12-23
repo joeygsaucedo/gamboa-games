@@ -65,7 +65,25 @@ export async function casState(base, json) {
   return redis('EVAL', CAS, '2', STATE_KEY, VER_KEY, String(base), json);
 }
 
-export const getVersion = async () => Number((await redis('GET', VER_KEY)) || 0);
+// One round trip: just the version if nothing changed, otherwise version + state.
+const GET_IF_CHANGED = `
+local v = redis.call('GET', KEYS[2]) or '0'
+if v == ARGV[1] then return {v} end
+return {v, redis.call('GET', KEYS[1]) or ''}`;
+
+export async function getIfChanged(since) {
+  let v, s;
+  if (!configured && !process.env.VERCEL) {
+    v = mem.get(VER_KEY) || '0';
+    if (v === String(since)) return { v: Number(v), unchanged: true };
+    s = mem.get(STATE_KEY) || '';
+  } else {
+    const r = await redis('EVAL', GET_IF_CHANGED, '2', STATE_KEY, VER_KEY, String(since));
+    if (r.length === 1) return { v: Number(r[0]), unchanged: true };
+    [v, s] = r;
+  }
+  return { v: Number(v), state: s ? JSON.parse(s) : null };
+}
 
 export async function getState() {
   const [s, v] = await redis('MGET', STATE_KEY, VER_KEY);
