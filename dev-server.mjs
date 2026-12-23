@@ -5,7 +5,6 @@ import { readFile } from 'node:fs/promises';
 
 const routes = {
   '/api/state': (await import('./api/state.js')).default,
-  '/api/photo': (await import('./api/photo.js')).default,
 };
 
 http.createServer(async (req, res) => {

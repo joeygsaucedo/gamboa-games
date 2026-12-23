@@ -74,17 +74,18 @@
   .badge.team{background:#3a8fd9}
   .badge.solo{background:#9b4fd1}
 
-  .avatar{border-radius:50%;object-fit:cover;background:var(--panel2);display:inline-flex;align-items:center;justify-content:center;font-weight:800;color:#fff;flex:none;overflow:hidden}
-  .avatar img{width:100%;height:100%;object-fit:cover;pointer-events:none}
+  .avatar{position:relative;border-radius:50%;background:var(--panel2);display:inline-flex;align-items:center;justify-content:center;font-weight:800;color:#fff;flex:none}
+  .avatar .em{font-size:1.65em;line-height:1;margin-top:.12em;filter:drop-shadow(0 .06em .05em rgba(0,0,0,.35));pointer-events:none}
+  .avatar .hat{position:absolute;width:64%;top:-26%;left:26%;transform:rotate(20deg);pointer-events:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
 
   /* players tab */
   .add-form{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
-  .photo-pick{display:flex;align-items:center;gap:10px}
-  .photo-preview{width:52px;height:52px;border-radius:50%;border:2px dashed var(--line);display:flex;align-items:center;justify-content:center;overflow:hidden;color:var(--muted);font-size:22px;cursor:pointer}
-  .photo-preview img{width:100%;height:100%;object-fit:cover}
+  .avwrap{position:relative;width:96px;margin:0 auto 8px;cursor:pointer}
+  .avwrap .dice{position:absolute;right:-6px;bottom:-2px;background:var(--panel);border:1px solid var(--line);border-radius:50%;width:30px;height:30px;display:flex;align-items:center;justify-content:center;font-size:16px;transition:transform .2s}
+  .avwrap:hover .dice{transform:rotate(90deg) scale(1.15)}
   .player-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
   .pcard{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center;position:relative}
-  .pcard .avatar{width:96px;height:96px;font-size:34px;margin:0 auto 8px;cursor:pointer;border:3px solid var(--gold)}
+  .pcard .avatar{width:96px;height:96px;font-size:34px;border:3px solid var(--gold)}
   .pcard .nm{font-weight:800;font-size:17px;word-break:break-word}
   .pcard .pts{color:var(--gold);font-weight:600}
   .pcard .acts{display:flex;gap:6px;justify-content:center;margin-top:8px}
@@ -144,7 +145,23 @@
   .ttotal{padding:8px 12px;font-size:13px;color:var(--muted);border-top:1px solid var(--line)}
   .hint{font-size:13px;color:var(--muted);margin-top:8px}
 
-  @media (max-width:900px){.cols{grid-template-columns:1fr}}
+  /* showdowns tab */
+  .btn:disabled{opacity:.4;cursor:not-allowed}
+  .cols2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .sdpick{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin:14px 0}
+  .sdpick select{min-width:0}
+  .vsmini{color:var(--red);font-size:20px}
+  .kpick{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+  .kchip{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:99px;padding:4px 12px 4px 4px;cursor:pointer;background:#0a1f14;font-weight:600;user-select:none}
+  .kchip .avatar{width:30px;height:30px;font-size:12px}
+  .kchip.on{background:var(--gold);color:#2a1a00;border-color:var(--gold)}
+  .kchip .ord{background:#2a1a00;color:var(--gold);border-radius:99px;padding:0 7px;font-size:12px}
+  .winbtns{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .winbtn{display:flex;flex-direction:column;align-items:center;gap:8px;padding:20px 10px;border-radius:16px;border:2px solid var(--gold);background:var(--panel2);color:var(--text);font-weight:800;font-size:18px}
+  .winbtn:active{transform:scale(.97);background:var(--gold);color:#2a1a00}
+  .winbtn .avatar{width:96px;height:96px;font-size:36px}
+  .winbtn small{color:var(--gold);font-weight:600}
+  @media (max-width:900px){.cols{grid-template-columns:1fr}.cols2{grid-template-columns:1fr}}
   @media (max-width:640px){
     .admin{padding:12px}
     .logo{font-size:34px}
@@ -255,6 +272,40 @@
   .gintro .ds{font-size:3.8vh;max-width:70vw;opacity:.92;white-space:pre-wrap}
   .gintro .badge{font-size:3vh;padding:.5vh 1.6vw;margin-top:2.5vh}
 
+  /* showdown arena */
+  .arena{position:fixed;inset:0;z-index:16;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;padding:3vh 4vw;
+         background:radial-gradient(circle at 50% 42%, rgba(110,12,26,.98), rgba(5,12,8,.99) 72%);transition:opacity .6s}
+  .arena.out{opacity:0}
+  .ar-title{font-family:var(--title);font-size:9vh;line-height:1;color:var(--gold);text-shadow:0 0 30px rgba(245,197,66,.55),.5vh .5vh 0 var(--red2)}
+  .ar-sub{font-size:2.8vh;color:var(--gold2);font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+  .ar-fight{display:flex;align-items:center;justify-content:center;gap:4vw;width:100%}
+  .fighter{display:flex;flex-direction:column;align-items:center;gap:1.2vh;width:30vw}
+  .fighter .avatar{width:26vh;height:26vh;font-size:10vh;border:.8vh solid var(--gold);box-shadow:0 0 50px rgba(245,197,66,.45)}
+  .fighter .fn{font-size:5.4vh;font-weight:800;text-align:center;line-height:1.05}
+  .fighter .role{font-size:2.3vh;font-weight:800;letter-spacing:.18em;color:var(--gold2);text-transform:uppercase;min-height:2.6vh}
+  .fighter.left.enter{animation:slideL .7s cubic-bezier(.2,.9,.25,1.2)}
+  .fighter.right.enter{animation:slideR .7s cubic-bezier(.2,.9,.25,1.2)}
+  @keyframes slideL{from{transform:translateX(-60vw) rotate(-20deg)}}
+  @keyframes slideR{from{transform:translateX(60vw) rotate(20deg)}}
+  .vs{font-family:var(--title);font-size:17vh;color:#fff;text-shadow:0 0 30px #ff3b3b,0 0 70px #ff8a00;animation:vsSlam .6s cubic-bezier(.2,.9,.25,1.4),vsPulse .9s .6s ease-in-out infinite alternate}
+  @keyframes vsSlam{0%{transform:scale(4) rotate(-20deg);opacity:0}100%{transform:scale(1)}}
+  @keyframes vsPulse{to{transform:scale(1.1)}}
+  .ar-row{display:flex;align-items:flex-start;gap:1vw;flex-wrap:wrap;justify-content:center;max-width:90vw}
+  .ar-row .lbl{font-size:2vh;font-weight:800;letter-spacing:.2em;color:var(--muted);align-self:center;margin-right:.6vw}
+  .qi{display:flex;flex-direction:column;align-items:center;gap:.3vh;font-size:1.6vh;font-weight:600;position:relative;width:8vh;text-align:center}
+  .qi .avatar{width:6.5vh;height:6.5vh;font-size:2.5vh;border:.3vh solid var(--line)}
+  .qi span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .qi.out .avatar{filter:grayscale(1) brightness(.45)}
+  .qi.out::after{content:'✖';position:absolute;top:0;left:0;right:0;font-size:5vh;line-height:6.5vh;color:#ff4d5e;text-shadow:0 0 8px #000}
+  .ar-winner{display:flex;flex-direction:column;align-items:center;gap:1vh;animation:ppop 1.2s forwards}
+  .ar-winner .crown{font-size:10vh;line-height:1;margin-bottom:-2vh;animation:vsPulse .8s ease-in-out infinite alternate}
+  .ar-winner .avatar{width:34vh;height:34vh;font-size:13vh;border:1vh solid var(--gold);box-shadow:0 0 80px rgba(245,197,66,.8)}
+  .ar-winner .wn{font-size:8vh;font-weight:800;line-height:1}
+  .ar-winner .wl{font-size:3.4vh;font-weight:800;letter-spacing:.3em;color:var(--gold2)}
+  .ar-winner .wp{font-size:7vh;font-weight:800;color:var(--gold);text-shadow:0 0 30px rgba(245,197,66,.7)}
+  .ar-host{position:absolute;right:2vw;top:2vh;height:19vh;width:30vw}
+  .ar-host .bubble{font-size:2vh;min-height:0}
+
   /* team reveal */
   .reveal{position:fixed;inset:0;z-index:15;background:rgba(5,15,10,.97);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3vh 3vw;transition:opacity .8s}
   .reveal.out{opacity:0}
@@ -286,7 +337,7 @@ const TEAM_PRESETS = [
 ];
 const AV_COLORS = ['#d42a3c','#2f9e5b','#3a8fd9','#e0a520','#9b4fd1','#e0628f','#1aa39a','#c8642a'];
 
-function defaults(){ return {players:[], teams:[], games:[], currentGameId:null, log:[], buyIn:5, lastEvent:null, reveal:null}; }
+function defaults(){ return {players:[], teams:[], games:[], currentGameId:null, log:[], buyIn:5, lastEvent:null, reveal:null, match:null}; }
 function load(){
   try { return Object.assign(defaults(), JSON.parse(localStorage.getItem(KEY)) || {}); }
   catch { return defaults(); }
@@ -308,7 +359,7 @@ function mutate(fn){
   fn(S);
   if (MODE === 'local'){
     try { localStorage.setItem(KEY, JSON.stringify(S)); }
-    catch(e){ alert('Browser storage is full. Try removing a photo or two.'); }
+    catch(e){ alert('Browser storage is full. Try erasing old data in Settings.'); }
   } else {
     pending.push(fn);
     bc?.postMessage({state: S});
@@ -378,19 +429,6 @@ function setSync(s){
   const el = document.getElementById('sync');
   if (el) el.dataset.s = s, el.title = ({ok:'Live — synced', saving:'Saving…', error:'Connection problem — retrying'})[s];
 }
-async function uploadPhoto(dataUrl, pid){
-  if (MODE === 'local') return dataUrl;
-  const k = pid + '-' + uid();
-  for (let i = 0; i < 2; i++){
-    const r = await api('api/photo', {method:'POST', body: JSON.stringify({k, data: dataUrl})});
-    const p = await needPin(r);
-    if (p === 'cancel') return null;
-    if (p) continue;
-    if (!r.ok){ alert('Photo upload failed — try again.'); return null; }
-    return 'api/photo?k=' + k;
-  }
-  return null;
-}
 window.addEventListener('storage', e => { if (MODE === 'local' && e.key === KEY) { S = load(); render(true); } });
 window.addEventListener('hashchange', () => location.reload());
 
@@ -402,32 +440,22 @@ const teamTotal = t => t.memberIds.reduce((a, id) => a + (P(id)?.points || 0), 0
 const pot = () => S.players.length * (Number(S.buyIn) || 0);
 const curGame = () => S.games.find(g => g.id === S.currentGameId) || null;
 const typeBadge = g => g.type === 'team' ? '<span class="badge team">👥 Team game</span>' : '<span class="badge solo">👤 Solo game</span>';
-function initials(n){ return n.trim().split(/\s+/).map(w => w[0]).slice(0,2).join('').toUpperCase() || '?'; }
-function avColor(id){ let h = 0; for (const c of id) h = (h*31 + c.charCodeAt(0)) >>> 0; return AV_COLORS[h % AV_COLORS.length]; }
+/* ---- Christmas avatars: a random critter in a Santa hat (no photos) ---- */
+const AV_EMOJI = ['🐧','🦌','🐻‍❄️','🐶','🐱','🦊','🐸','🐷','🐮','🐵','🦉','🐢','🦖','🐹','🐨','🐼','🦙','🐔','🦆','🦥','🐿️','🤖','👽','🐴','🐰','🦝','🐙','🦄','🐻','🐯','🦁','🐳'];
+const SANTA_HAT = `<svg class="hat" viewBox="0 0 100 80" aria-hidden="true"><path d="M10 62C26 18 58 2 90 26c-9 10-16 22-18 36z" fill="#d42a3c"/><path d="M10 62C26 18 58 2 90 26" fill="none" stroke="#a3162a" stroke-width="4" opacity=".5"/><rect x="2" y="54" width="76" height="20" rx="10" fill="#fff"/><circle cx="90" cy="26" r="11" fill="#fff"/></svg>`;
+function avOf(p){
+  if (p.av) return p.av;
+  let h = 0; for (const c of p.id) h = (h*31 + c.charCodeAt(0)) >>> 0;
+  return {e: AV_EMOJI[h % AV_EMOJI.length], c: AV_COLORS[(h >>> 5) % AV_COLORS.length]};
+}
+function randAv(not){
+  let a; do { a = {e: AV_EMOJI[Math.random() * AV_EMOJI.length | 0], c: AV_COLORS[Math.random() * AV_COLORS.length | 0]}; } while (not && a.e === not.e);
+  return a;
+}
 function avatar(p, style=''){
   if (!p) return '';
-  return p.photo
-    ? `<div class="avatar" style="${style}"><img src="${p.photo}" alt=""></div>`
-    : `<div class="avatar" style="background:${avColor(p.id)};${style}">${esc(initials(p.name))}</div>`;
-}
-
-/* photo -> square, small jpeg data URL */
-function readPhoto(file){
-  return new Promise((res, rej) => {
-    const fr = new FileReader();
-    fr.onload = () => {
-      const img = new Image();
-      img.onload = () => {
-        const size = 260, c = document.createElement('canvas');
-        c.width = c.height = size;
-        const s = Math.min(img.width, img.height);
-        c.getContext('2d').drawImage(img, (img.width-s)/2, (img.height-s)/2, s, s, 0, 0, size, size);
-        res(c.toDataURL('image/jpeg', 0.82));
-      };
-      img.onerror = rej; img.src = fr.result;
-    };
-    fr.onerror = rej; fr.readAsDataURL(file);
-  });
+  const {e, c} = avOf(p);
+  return `<div class="avatar xa" style="background:radial-gradient(circle at 35% 30%, ${c}ee, ${c}99);${style}"><span class="em">${e}</span>${SANTA_HAT}</div>`;
 }
 
 /* ================= Nutcracker host (Captain Crackers) ================= */
@@ -463,21 +491,23 @@ function nutcracker(cls=''){
     <rect x="32" y="314" width="96" height="9" rx="4.5" fill="#f5c542"/>
   </svg>`;
 }
-let lastTalk = 0, typer = null;
+let lastTalk = 0, typer = null, lastLine = '';
+// Updates every host on screen (the corner one, plus the one on the showdown screen).
 function say(text){
-  if (!IS_TV) return;
-  const b = document.getElementById('bubbleText'), nut = document.querySelector('.host .nut');
-  if (!b || !nut) return;
+  if (!IS_TV || !document.querySelector('.bubbleText')) return;
   clearInterval(typer);
   lastTalk = Date.now();
-  b.textContent = '';
-  nut.classList.add('talking');
+  lastLine = text;
+  const nuts = () => document.querySelectorAll('.host .nut');
+  nuts().forEach(n => n.classList.add('talking'));
   let i = 0;
   typer = setInterval(() => {
-    b.textContent = text.slice(0, ++i);
-    if (i >= text.length){ clearInterval(typer); setTimeout(() => nut.classList.remove('talking'), 250); }
+    i++;
+    document.querySelectorAll('.bubbleText').forEach(b => b.textContent = text.slice(0, i));
+    if (i >= text.length){ clearInterval(typer); setTimeout(() => nuts().forEach(n => n.classList.remove('talking')), 250); }
   }, 32);
 }
+const hostHtml = (cls = '') => `<div class="host ${cls}"><div class="bubble"><span class="who">Captain Crackers · your host</span><span class="bubbleText">${esc(lastLine)}</span></div>${nutcracker()}</div>`;
 const pick = a => a[Math.random() * a.length | 0];
 function idleLine(){
   const sorted = S.players.slice().sort((a,b) => (b.points||0) - (a.points||0));
@@ -564,6 +594,47 @@ function setCurrentGame(id, finishPrev){
     if (g){ g.done = false; S.lastEvent = {...ev}; }
   });
 }
+/* ---- Showdowns: Sudden Death (one 1v1) and King of the Hill (winner stays on) ---- */
+function startMatch(kind, ids, points, title){
+  const m = {id: uid(), logId: uid(), kind, ts: Date.now(), title, points, a: ids[0], b: ids[1], queue: ids.slice(2),
+             out: [], streak: {}, hist: [], done: false, winner: null};
+  mutate(S => { S.match = clone(m); });
+}
+function matchWin(side){
+  const m0 = S.match;
+  if (!m0 || m0.done) return;
+  const step = m0.hist.length, ts = Date.now();
+  mutate(S => {
+    const m = S.match;
+    if (!m || m.done || m.id !== m0.id || m.hist.length !== step) return;   // someone already recorded this result
+    m.hist.push({a: m.a, b: m.b, queue: m.queue.slice(), out: m.out.slice(), streak: {...m.streak}});
+    const w = m[side], l = side === 'a' ? m.b : m.a;
+    m.out.push(l);
+    m.streak[w] = (m.streak[w] || 0) + 1;
+    if (m.queue.length){ m.a = w; m.b = m.queue.shift(); }
+    else {
+      m.done = true; m.winner = w; m.a = w; m.b = l;
+      const p = S.players.find(x => x.id === w);
+      if (p && m.points){
+        p.points = (p.points || 0) + m.points;
+        S.log.unshift({id: m.logId, ts, ids: [w], delta: m.points, note: m.title || (m.kind === 'koth' ? 'King of the Hill' : 'Sudden Death')});
+      }
+    }
+  });
+}
+function undoMatch(){
+  mutate(S => {
+    const m = S.match;
+    if (!m || !m.hist.length) return;
+    if (m.done){
+      const i = S.log.findIndex(l => l.id === m.logId);
+      if (i >= 0){ const p = S.players.find(x => x.id === m.winner); if (p) p.points -= S.log[i].delta; S.log.splice(i, 1); }
+      m.done = false; m.winner = null;
+    }
+    Object.assign(m, m.hist.pop());
+  });
+}
+
 function nextGame(){
   const i = S.games.findIndex(g => g.id === S.currentGameId);
   const rest = [...S.games.slice(i + 1), ...S.games.slice(0, Math.max(i, 0))].filter(g => !g.done && g.id !== S.currentGameId);
@@ -572,7 +643,7 @@ function nextGame(){
 }
 
 /* ================= Admin UI ================= */
-let tab = 'players', pendingPhoto = null, selectedChip = null, editingGame = null, skipKeep = false;
+let tab = 'players', selectedChip = null, editingGame = null, skipKeep = false;
 
 function renderAdmin(){
   const app = document.getElementById('app');
@@ -591,11 +662,12 @@ function renderAdmin(){
       <div class="pot"><small>PRIZE POT</small><b>$${pot()}</b></div>
     </header>
     <nav class="tabs">
-      ${[['players','🎅 Players'],['games','🎮 Games'],['teams','🎁 Teams'],['points','⭐ Points'],['settings','⚙️']]
+      ${[['players','🎅 Players'],['games','🎮 Games'],['teams','🎁 Teams'],['points','⭐ Points'],['showdown','⚔️ Showdowns'],['settings','⚙️']]
         .map(([k,l]) => `<button data-tab="${k}" class="${tab===k?'active':''}">${l}</button>`).join('')}
     </nav>
     ${tab !== 'games' && S.games.length ? nowBar(g) : ''}
-    <section>${({players:viewPlayers, games:viewGames, points:viewPoints, teams:viewTeams, settings:viewSettings})[tab]()}</section>
+    ${S.match && tab !== 'showdown' ? `<div class="card" style="margin-bottom:14px;padding:12px 16px;border-color:var(--red)">⚔️ A showdown is on the TV right now. <button class="btn red sm" data-tab="showdown">Go to Showdowns</button></div>` : ''}
+    <section>${({players:viewPlayers, games:viewGames, points:viewPoints, teams:viewTeams, showdown:viewShowdown, settings:viewSettings})[tab]()}</section>
   </div>`;
   for (const id in keep){ const el = document.getElementById(id); if (el) el.value = keep[id]; }
   if (focusId){ const el = document.getElementById(focusId); if (el){ el.focus(); try{ el.setSelectionRange(selStart, selStart); }catch{} } }
@@ -617,17 +689,13 @@ function viewPlayers(){
   <div class="card">
     <h2>Add a player</h2>
     <div class="add-form">
-      <label class="photo-pick">
-        <div class="photo-preview" id="pp">${pendingPhoto ? `<img src="${pendingPhoto}">` : '📷'}</div>
-        <input type="file" accept="image/*" id="newPhoto" hidden>
-      </label>
       <input class="field" id="newName" data-keep placeholder="Name" style="flex:1;min-width:180px" autocomplete="off">
       <button class="btn gold" data-act="addPlayer">+ Add Player</button>
     </div>
-    <div class="muted" style="margin-bottom:14px">${S.players.length} players · $${S.buyIn} buy-in · tap a photo to change it</div>
+    <div class="muted" style="margin-bottom:14px">${S.players.length} players · $${S.buyIn} buy-in · everyone gets a random holiday critter — tap 🎲 to reroll</div>
     ${S.players.length ? `<div class="player-grid">${S.players.map(p => `
       <div class="pcard">
-        <label>${avatar(p)}<input type="file" accept="image/*" data-photo="${p.id}" hidden></label>
+        <div class="avwrap" data-act="reroll" data-id="${p.id}" title="Reroll avatar">${avatar(p)}<span class="dice">🎲</span></div>
         <div class="nm">${esc(p.name)}</div>
         <div class="pts">${p.points||0} pts</div>
         <div class="acts">
@@ -760,6 +828,70 @@ function viewTeams(){
   </div>`;
 }
 
+let kothSel = new Set(), kothShuffle = true;
+function viewShowdown(){
+  if (S.match) return viewMatch(S.match);
+  const opts = `<option value="">— pick a player —</option>` + S.players.map(p => `<option value="${p.id}">${esc(p.name)} (${p.points||0} pts)</option>`).join('');
+  const groups = {};
+  S.players.forEach(p => (groups[p.points || 0] ||= []).push(p));
+  const ties = Object.entries(groups).filter(([pts, ps]) => ps.length > 1 && +pts > 0).sort((a, b) => b[0] - a[0]);
+  const order = [...kothSel];
+  return `
+  <div class="cols2">
+    <div class="card">
+      <h2>⚡ Sudden Death</h2>
+      <div class="muted">One 1v1 tie breaker. The winner takes the points.</div>
+      ${ties.length ? `<div class="row" style="margin-top:12px"><span class="muted">Ties:</span>${ties.map(([pts, ps]) =>
+        `<button class="btn sm" data-act="sdTie" data-ids="${ps.map(p => p.id).join(',')}">${pts} pts: ${esc(ps.map(p => p.name.split(' ')[0]).join(' & '))}</button>`).join('')}</div>` : ''}
+      <div class="sdpick"><select class="field" id="sdA" data-keep>${opts}</select><b class="vsmini">VS</b><select class="field" id="sdB" data-keep>${opts}</select></div>
+      <div class="row"><span>Winner gets</span><input class="field" type="number" id="sdPts" data-keep value="1" style="width:80px"><span>pts</span></div>
+      <button class="btn red" data-act="sdStart" style="margin-top:14px">⚡ Start Sudden Death on TV</button>
+    </div>
+    <div class="card">
+      <h2>👑 King of the Hill</h2>
+      <div class="muted">1v1s where the winner stays on and faces the next challenger. Only the last one standing gets points.</div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn sm" data-act="kAll">Everyone</button>
+        <button class="btn sm" data-act="kNone">Clear</button>
+        ${S.teams.filter(t => t.memberIds.length).map(t => `<button class="btn sm" data-act="kTeam" data-id="${t.id}" style="border-color:${t.color}">${esc(t.name)}</button>`).join('')}
+      </div>
+      <div class="kpick">${S.players.map(p => `<div class="kchip ${kothSel.has(p.id) ? 'on' : ''}" data-kp="${p.id}">${avatar(p)}${esc(p.name)}${!kothShuffle && kothSel.has(p.id) ? `<span class="ord">${order.indexOf(p.id) + 1}</span>` : ''}</div>`).join('') || '<span class="muted">Add players first.</span>'}</div>
+      <div class="row">
+        <label class="row" style="gap:6px"><input type="checkbox" id="kShuffle" ${kothShuffle ? 'checked' : ''}> Random order</label>
+        <span class="muted">${kothShuffle ? '' : '(order = the order you tapped them)'}</span>
+      </div>
+      <div class="row" style="margin-top:10px"><span>Last one standing gets</span><input class="field" type="number" id="kPts" data-keep value="10" style="width:80px"><span>pts</span></div>
+      <button class="btn red" data-act="kothStart" style="margin-top:14px" ${kothSel.size < 2 ? 'disabled' : ''}>👑 Start with ${kothSel.size} players on TV</button>
+    </div>
+  </div>`;
+}
+function viewMatch(m){
+  const A = P(m.a), B = P(m.b), koth = m.kind === 'koth';
+  const total = m.out.length + m.queue.length + (m.done ? 0 : 1);
+  const names = ids => ids.map(id => esc(P(id)?.name || '?')).join(', ');
+  return `
+  <div class="card">
+    <h2>${koth ? '👑 King of the Hill' : '⚡ Sudden Death'} ${m.title ? `<span class="muted">· ${esc(m.title)}</span>` : ''}</h2>
+    ${m.done ? `
+      <div class="empty" style="padding:20px">${avatar(P(m.winner), 'width:110px;height:110px;font-size:40px;border:4px solid var(--gold)')}
+        <h2 style="margin-top:10px">🏆 ${esc(P(m.winner)?.name)} wins!</h2>
+        ${m.points ? `<div>+${m.points} points awarded</div>` : ''}</div>
+      <div class="row"><button class="btn gold" data-act="mClose">✓ Close &amp; back to scoreboard</button><button class="btn" data-act="mUndo">↶ Undo last result</button></div>`
+    : `
+      <div class="muted" style="margin-bottom:10px">${koth ? `Match ${m.out.length + 1} of ${total} · ` : ''}Tap who won:</div>
+      <div class="winbtns">
+        <button class="winbtn" data-act="mWin" data-side="a">${avatar(A)}<span>🏆 ${esc(A?.name)} wins</span>${koth && m.streak[m.a] ? `<small>👑 ${m.streak[m.a]} win streak</small>` : ''}</button>
+        <button class="winbtn" data-act="mWin" data-side="b">${avatar(B)}<span>🏆 ${esc(B?.name)} wins</span></button>
+      </div>
+      ${koth ? `<div style="margin-top:14px"><b>Up next:</b> <span class="muted">${names(m.queue) || 'Nobody — this is the final!'}</span></div>
+               <div style="margin-top:6px"><b>Knocked out:</b> <span class="muted">${names(m.out) || '—'}</span></div>` : ''}
+      <div class="row" style="margin-top:16px">
+        <button class="btn" data-act="mUndo" ${m.hist.length ? '' : 'disabled'}>↶ Undo last result</button>
+        <button class="btn ghost" data-act="mCancel">✖ Cancel showdown</button>
+      </div>`}
+  </div>`;
+}
+
 function viewSettings(){
   return `
   <div class="card" style="display:flex;flex-direction:column;gap:16px">
@@ -781,8 +913,9 @@ let dragEndedAt = 0;
 document.addEventListener('click', async e => {
   if (IS_TV) return;
   if (Date.now() - dragEndedAt < 350) return;
-  const t = e.target.closest('[data-tab],[data-act],[data-q],[data-chip],[data-drop]');
+  const t = e.target.closest('[data-tab],[data-act],[data-q],[data-chip],[data-drop],[data-kp]');
   if (!t) return;
+  if (t.dataset.kp){ const id = t.dataset.kp; kothSel.has(id) ? kothSel.delete(id) : kothSel.add(id); return render(); }
   if (t.dataset.tab){ tab = t.dataset.tab; selectedChip = null; editingGame = null; return render(); }
   if (t.dataset.q){ return award(t.dataset.team ? teamMembers(t.dataset.team) : [t.dataset.pid], t.dataset.q); }
   if (t.dataset.chip !== undefined){
@@ -795,6 +928,7 @@ document.addEventListener('click', async e => {
   }
   const act = t.dataset.act, id = t.dataset.id;
   if (act === 'addPlayer') addPlayer();
+  if (act === 'reroll'){ const av = randAv(avOf(P(id))); mutate(S => { const p = S.players.find(x => x.id === id); if (p){ p.av = av; delete p.photo; } }); }
   if (act === 'rename'){
     const n = prompt('New name', P(id).name)?.trim();
     if (n) mutate(S => { const p = S.players.find(x => x.id === id); if (p) p.name = n; });
@@ -815,12 +949,31 @@ document.addEventListener('click', async e => {
   if (act === 'emptyTeams') mutate(S => S.teams.forEach(t => t.memberIds = []));
   if (act === 'noTeams' && confirm('Remove all teams?')) mutate(S => { S.teams = []; });
   if (act === 'resetPoints' && confirm('Reset every player to 0 points?')) mutate(S => { S.players.forEach(p => p.points = 0); S.log = []; S.lastEvent = null; });
-  if (act === 'wipe' && confirm('Erase ALL players, photos, games, teams and points? This cannot be undone.')) mutate(S => { Object.keys(S).forEach(k => delete S[k]); Object.assign(S, defaults()); });
+  if (act === 'wipe' && confirm('Erase ALL players, games, teams and points? This cannot be undone.')) mutate(S => { Object.keys(S).forEach(k => delete S[k]); Object.assign(S, defaults()); });
   if (act === 'export'){
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([JSON.stringify(S)], {type:'application/json'}));
     a.download = 'gamboa-games-backup.json'; a.click();
   }
+  // showdowns
+  if (act === 'sdTie'){ const [a, b] = t.dataset.ids.split(','); document.getElementById('sdA').value = a; document.getElementById('sdB').value = b; }
+  if (act === 'sdStart'){
+    const a = document.getElementById('sdA').value, b = document.getElementById('sdB').value;
+    if (!a || !b || a === b) return alert('Pick two different players.');
+    startMatch('sudden', [a, b], Number(document.getElementById('sdPts').value) || 0, 'Tie breaker');
+  }
+  if (act === 'kAll'){ kothSel = new Set(S.players.map(p => p.id)); render(); }
+  if (act === 'kNone'){ kothSel = new Set(); render(); }
+  if (act === 'kTeam'){ kothSel = new Set(teamMembers(id)); render(); }
+  if (act === 'kothStart'){
+    const ids = [...kothSel].filter(P);
+    if (ids.length < 2) return alert('Pick at least 2 players.');
+    startMatch('koth', kothShuffle ? shuffle(ids) : ids, Number(document.getElementById('kPts').value) || 0, curGame()?.name || '');
+  }
+  if (act === 'mWin') matchWin(t.dataset.side);
+  if (act === 'mUndo') undoMatch();
+  if (act === 'mClose') mutate(S => { S.match = null; });
+  if (act === 'mCancel' && confirm('Cancel this showdown? (No points are given.)')) mutate(S => { S.match = null; });
   // games
   if (act === 'nextGame') nextGame();
   if (act === 'addGame') addGame();
@@ -851,21 +1004,14 @@ function addGame(){
   document.getElementById('newGameName')?.focus();
 }
 
-let adding = false;
-async function addPlayer(){
+function addPlayer(){
   const inp = document.getElementById('newName');
   const name = inp.value.trim();
   if (!name) return inp.focus();
-  if (adding) return;
-  adding = true;
-  const id = uid();
-  const photo = pendingPhoto ? await uploadPhoto(pendingPhoto, id) : null;
-  adding = false;
-  if (pendingPhoto && !photo) return;   // upload cancelled/failed: keep the form filled in
-  pendingPhoto = null;
+  const id = uid(), av = randAv();
   inp.value = '';
   const el = document.getElementById('newName'); if (el) el.value = '';
-  mutate(S => { if (!S.players.some(p => p.id === id)) S.players.push({id, name, photo, points: 0}); });
+  mutate(S => { if (!S.players.some(p => p.id === id)) S.players.push({id, name, av, points: 0}); });
   document.getElementById('newName')?.focus();
 }
 
@@ -883,16 +1029,8 @@ document.addEventListener('keydown', e => {
 document.addEventListener('change', async e => {
   if (IS_TV) return;
   const el = e.target;
-  if (el.id === 'newPhoto' && el.files[0]){
-    pendingPhoto = await readPhoto(el.files[0]);
-    document.getElementById('pp').innerHTML = `<img src="${pendingPhoto}">`;
-  }
-  if (el.dataset.photo && el.files[0]){
-    const pid = el.dataset.photo;
-    const photo = await uploadPhoto(await readPhoto(el.files[0]), pid);
-    if (photo) mutate(S => { const p = S.players.find(x => x.id === pid); if (p) p.photo = photo; });
-  }
   if (el.id === 'gameSel') setCurrentGame(el.value, false);
+  if (el.id === 'kShuffle'){ kothShuffle = el.checked; render(); }
   if (el.id === 'buyIn'){ const b = Math.max(0, Number(el.value) || 0); mutate(S => { S.buyIn = b; }); }
   if (el.dataset.tname){ const id = el.dataset.tname, n = el.value.trim(); if (n) mutate(S => { const t = S.teams.find(x => x.id === id); if (t) t.name = n; }); }
   if (el.dataset.tcolor){ const id = el.dataset.tcolor, c = el.value; mutate(S => { const t = S.teams.find(x => x.id === id); if (t) t.color = c; }); }
@@ -900,7 +1038,7 @@ document.addEventListener('change', async e => {
     let d;
     try { d = JSON.parse(await el.files[0].text()); if (!Array.isArray(d.players)) throw 0; }
     catch { return alert("That file doesn't look like a Gamboa Games backup."); }
-    for (const p of d.players) if (p.photo?.startsWith('data:') && MODE === 'cloud') p.photo = await uploadPhoto(p.photo, p.id);
+    d.players.forEach(p => delete p.photo);
     mutate(S => { Object.keys(S).forEach(k => delete S[k]); Object.assign(S, defaults(), clone(d)); });
     alert('Backup restored!');
   }
@@ -968,7 +1106,7 @@ function renderTV(){
           <div class="board" id="board"></div>
           <div class="side">
             <div class="teams-panel" id="teamsPanel"></div>
-            <div class="host"><div class="bubble"><span class="who">Captain Crackers · your host</span><span id="bubbleText"></span></div>${nutcracker()}</div>
+            ${hostHtml()}
           </div>
         </div>
       </div>
@@ -979,6 +1117,7 @@ function renderTV(){
   renderBoard();
   renderTeamsPanel();
   checkEvents();
+  renderArena();
 }
 
 function renderNowPlaying(){
@@ -1042,7 +1181,7 @@ function renderBoard(){
     rk.textContent = medal || rank;
 
     const avSize = rowH * 0.78;
-    const avKey = (p.photo ? p.photo.length + p.photo.slice(-20) : 'x') + p.name + avSize;
+    const avKey = JSON.stringify(avOf(p)) + p.name + avSize;
     const av = el.querySelector('.av');
     if (av.dataset.k !== avKey){ av.dataset.k = avKey; av.innerHTML = avatar(p, `width:${avSize}px;height:${avSize}px;font-size:${avSize*0.38}px`); }
 
@@ -1184,6 +1323,60 @@ function showReveal(){
   say(`Drumroll please… let's see who's teaming up!`);
 }
 
+/* ---- showdown arena (stays on screen while S.match exists) ---- */
+let arenaKey = null, arenaPrev = null;
+function renderArena(){
+  const m = S.match;
+  let el = document.querySelector('.arena');
+  if (!m){
+    if (el && !el.classList.contains('out')){ el.classList.add('out'); setTimeout(() => el.remove(), 600); }
+    arenaKey = arenaPrev = null;
+    return;
+  }
+  const key = JSON.stringify([m.id, m.a, m.b, m.queue, m.out, m.done, m.winner, m.points, m.title, [m.a, m.b, m.winner, ...m.queue, ...m.out].map(id => P(id)?.name)]);
+  if (key === arenaKey) return;
+  const prev = arenaPrev && arenaPrev.id === m.id ? arenaPrev : null;
+  arenaKey = key; arenaPrev = clone(m);
+  const n = id => (P(id)?.name || '?').split(' ')[0];
+  const koth = m.kind === 'koth';
+
+  // Captain Crackers calls the action (spoken after the screen is built so his jaw moves)
+  let line = null;
+  if (!prev) line = koth ? `King of the Hill! ${m.queue.length + 2} contenders, one champion. ${n(m.a)} versus ${n(m.b)}. Fight!`
+                         : `Sudden death! ${n(m.a)} versus ${n(m.b)}. Only one walks away!`;
+  else if (m.done && !prev.done) line = koth ? `${n(m.winner)} is the last one standing! What a champion!` : `${n(m.winner)} wins sudden death! Ho ho!`;
+  else if (m.out.length > prev.out.length){
+    const loser = m.out[m.out.length - 1], w = loser === prev.a ? prev.b : prev.a;
+    line = pick([`${n(w)} knocks out ${n(loser)}!`, `${n(loser)} is cracked! ${n(w)} stays on!`, `Down goes ${n(loser)}! ${n(w)} rolls on!`]) + (m.queue.length ? ` Next challenger: ${n(m.b)}!` : ` Final match: ${n(m.a)} versus ${n(m.b)}!`);
+  }
+
+  const fighter = (id, side, role, enter) => `<div class="fighter ${side} ${enter ? 'enter' : ''}">${avatar(P(id))}<div class="fn">${esc(P(id)?.name)}</div><div class="role">${role}</div></div>`;
+  const qi = (id, out) => `<div class="qi ${out ? 'out' : ''}">${avatar(P(id))}<span>${esc(n(id))}</span></div>`;
+  const title = koth ? '👑 King of the Hill 👑' : '⚡ Sudden Death ⚡';
+  const sub = [m.title, m.points ? (koth ? `Last one standing wins +${m.points}` : `Winner takes +${m.points}`) : ''].filter(Boolean).join(' · ');
+  let body;
+  if (m.done){
+    body = `<div class="ar-winner"><div class="crown">👑</div>${avatar(P(m.winner))}<div class="wn">${esc(P(m.winner)?.name)}</div>
+      <div class="wl">${koth ? 'LAST ONE STANDING' : 'WINS SUDDEN DEATH'}</div>${m.points ? `<div class="wp">+${m.points} POINTS</div>` : ''}</div>`;
+  } else {
+    const streak = m.streak[m.a];
+    const roleA = koth ? (streak ? `👑 Champ · ${streak} win${streak > 1 ? 's' : ''}` : 'Challenger') : `${P(m.a)?.points || 0} pts`;
+    const roleB = koth ? 'Challenger' : `${P(m.b)?.points || 0} pts`;
+    body = `<div class="ar-fight">${fighter(m.a, 'left', roleA, !prev || prev.a !== m.a)}<div class="vs">VS</div>${fighter(m.b, 'right', roleB, !prev || prev.b !== m.b)}</div>
+      ${koth && m.queue.length ? `<div class="ar-row"><span class="lbl">UP NEXT</span>${m.queue.map(id => qi(id)).join('')}</div>` : ''}
+      ${koth && m.out.length ? `<div class="ar-row"><span class="lbl">KNOCKED OUT</span>${m.out.map(id => qi(id, true)).join('')}</div>` : ''}`;
+  }
+  if (!el || el.classList.contains('out')){
+    el?.remove();
+    el = document.createElement('div');
+    el.className = 'arena';
+    document.body.appendChild(el);
+  }
+  el.innerHTML = `<div class="ar-title">${title}</div>${sub ? `<div class="ar-sub">${esc(sub)}</div>` : ''}${body}${hostHtml('ar-host')}`;
+  if (m.done && (!prev || !prev.done)) confetti(200);
+  if (line) say(line);
+}
+
 function confetti(n){
   const cols = ['#d42a3c','#2f9e5b','#f5c542','#ffffff','#3a8fd9'];
   for (let i = 0; i < n; i++){
@@ -1216,7 +1409,7 @@ if (IS_TV){
   document.body.classList.add('tv');
   document.title = 'Gamboa Games — Scoreboard';
   window.addEventListener('resize', () => { renderBoard(); renderTeamsPanel(); });
-  setInterval(() => { if (Date.now() - lastTalk > 24000 && !document.querySelector('.reveal,.gintro,.popup')) say(idleLine()); }, 4000);
+  setInterval(() => { if (Date.now() - lastTalk > 24000 && !document.querySelector(".reveal,.gintro,.popup,.arena")) say(idleLine()); }, 4000);
 }
 (function snow(){
   const box = document.getElementById('snow');
@@ -1245,7 +1438,7 @@ if (IS_TV){
         // first run against an empty server: offer to move this browser's saved data up
         const local = load();
         if (!d.state && local.players.length && !IS_TV && confirm(`Upload the ${local.players.length} players saved in this browser to the live site?`)){
-          for (const p of local.players) if (p.photo?.startsWith('data:')) p.photo = await uploadPhoto(p.photo, p.id);
+          local.players.forEach(p => delete p.photo);
           mutate(S => Object.assign(S, local));
         }
         pollLoop();

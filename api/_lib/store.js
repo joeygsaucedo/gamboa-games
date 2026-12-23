@@ -90,9 +90,6 @@ export async function getState() {
   return { v: Number(v || 0), state: s ? JSON.parse(s) : null };
 }
 
-export const getPhoto = k => redis('GET', 'gg:photo:' + k);
-export const setPhoto = (k, data) => redis('SET', 'gg:photo:' + k, data);
-
 // Writes need the admin PIN when ADMIN_PIN is set in Vercel.
 export function pinOk(req, res) {
   const pin = process.env.ADMIN_PIN;
