@@ -2,8 +2,15 @@
 // Vercel's Upstash integration injects KV_REST_API_URL / KV_REST_API_TOKEN.
 // Without them (local dev) an in-memory store is used instead.
 
-const URL_ = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
-const TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+// The integration may add a custom prefix (e.g. STORAGE_KV_REST_API_URL), so match by suffix.
+const envEnding = (...ends) => {
+  for (const end of ends) {
+    const k = Object.keys(process.env).find(k => k === end || k.endsWith('_' + end));
+    if (k && process.env[k]) return process.env[k];
+  }
+};
+const URL_ = envEnding('KV_REST_API_URL', 'UPSTASH_REDIS_REST_URL', 'REDIS_REST_URL');
+const TOKEN = envEnding('KV_REST_API_TOKEN', 'UPSTASH_REDIS_REST_TOKEN', 'REDIS_REST_TOKEN');
 const configured = Boolean(URL_ && TOKEN);
 const mem = (globalThis.__gamboaMem ||= new Map());
 
