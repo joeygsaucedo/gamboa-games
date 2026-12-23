@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Gamboa Games</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#08170f; --panel:#0f2a1c; --panel2:#143524; --line:#22513a;
+    --red:#d42a3c; --red2:#a3162a; --green:#2f9e5b; --gold:#f5c542; --gold2:#ffdf7e;
+    --text:#f4f1e8; --muted:#a9c2b3;
+    --title:'Mountains of Christmas', 'Georgia', serif;
+    --body:'Outfit', 'Segoe UI', system-ui, sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    font-family:var(--body); color:var(--text);
+    background:
+      radial-gradient(ellipse at 20% -10%, #1d4a32 0%, transparent 55%),
+      radial-gradient(ellipse at 90% 110%, #4a0f18 0%, transparent 50%),
+      var(--bg);
+    background-attachment:fixed;
+  }
+  button{font-family:inherit;cursor:pointer}
+  input,select{font-family:inherit}
+
+  /* ---------- Snow ---------- */
+  #snow{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+  .flake{position:absolute;top:-20px;color:#fff;opacity:.7;animation:fall linear infinite;user-select:none}
+  @keyframes fall{to{transform:translateY(110vh) translateX(var(--drift))}}
+
+  /* ---------- Admin ---------- */
+  .admin{position:relative;z-index:1;max-width:1200px;margin:0 auto;padding:20px}
+  header.top{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:18px}
+  .logo{font-family:var(--title);font-size:46px;line-height:1;color:var(--gold);text-shadow:0 0 18px rgba(245,197,66,.35),2px 2px 0 var(--red2);margin:0}
+  #sync{margin-left:auto;font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px}
+  #sync::before{content:'';width:10px;height:10px;border-radius:50%;background:#6be39a;box-shadow:0 0 8px #6be39a}
+  #sync::after{content:'Live'}
+  #sync[data-s=saving]::before{background:var(--gold);box-shadow:0 0 8px var(--gold)}
+  #sync[data-s=saving]::after{content:'Saving…'}
+  #sync[data-s=error]::before{background:#ff5a6a;box-shadow:0 0 8px #ff5a6a}
+  #sync[data-s=error]::after{content:'Reconnecting…'}
+  #sync[data-s=local]::before{background:#888;box-shadow:none}
+  #sync[data-s=local]::after{content:'Offline mode'}
+  .pot{background:linear-gradient(135deg,var(--gold),#e0a520);color:#2a1a00;border-radius:14px;padding:8px 16px;font-weight:800;text-align:center;box-shadow:0 4px 16px rgba(245,197,66,.25)}
+  .pot small{display:block;font-weight:600;font-size:12px;opacity:.75}
+  .pot b{font-size:26px}
+  .btn{border:0;border-radius:10px;padding:10px 16px;font-weight:600;font-size:15px;background:var(--panel2);color:var(--text);border:1px solid var(--line);transition:transform .1s,background .15s}
+  .btn:hover{background:#1b4530}
+  .btn:active{transform:scale(.96)}
+  .btn.red{background:var(--red);border-color:var(--red)}
+  .btn.red:hover{background:#e63e50}
+  .btn.gold{background:var(--gold);color:#2a1a00;border-color:var(--gold)}
+  .btn.gold:hover{background:var(--gold2)}
+  .btn.ghost{background:transparent}
+  .btn.sm{padding:6px 10px;font-size:13px}
+  nav.tabs{display:flex;gap:6px;margin-bottom:18px;border-bottom:2px solid var(--line)}
+  nav.tabs button{background:none;border:0;color:var(--muted);font-size:17px;font-weight:600;padding:10px 18px;border-bottom:3px solid transparent;margin-bottom:-2px}
+  nav.tabs button.active{color:var(--gold);border-bottom-color:var(--gold)}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .field{background:#0a1f14;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px 12px;font-size:15px}
+  .field:focus{outline:2px solid var(--gold);outline-offset:-1px}
+  h2{margin:0 0 12px;font-size:20px}
+  .muted{color:var(--muted)}
+  .empty{padding:40px;text-align:center;color:var(--muted)}
+
+  .avatar{border-radius:50%;object-fit:cover;background:var(--panel2);display:inline-flex;align-items:center;justify-content:center;font-weight:800;color:#fff;flex:none;overflow:hidden}
+  .avatar img{width:100%;height:100%;object-fit:cover}
+
+  /* players tab */
+  .add-form{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+  .photo-pick{display:flex;align-items:center;gap:10px}
+  .photo-preview{width:52px;height:52px;border-radius:50%;border:2px dashed var(--line);display:flex;align-items:center;justify-content:center;overflow:hidden;color:var(--muted);font-size:22px;cursor:pointer}
+  .photo-preview img{width:100%;height:100%;object-fit:cover}
+  .player-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+  .pcard{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center;position:relative}
+  .pcard .avatar{width:96px;height:96px;font-size:34px;margin:0 auto 8px;cursor:pointer;border:3px solid var(--gold)}
+  .pcard .nm{font-weight:800;font-size:17px;word-break:break-word}
+  .pcard .pts{color:var(--gold);font-weight:600}
+  .pcard .acts{display:flex;gap:6px;justify-content:center;margin-top:8px}
+
+  /* points tab */
+  .gamebar{display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+  .plist{display:flex;flex-direction:column;gap:8px}
+  .prow{display:flex;align-items:center;gap:12px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+  .prow .avatar{width:46px;height:46px;font-size:18px}
+  .prow .nm{font-weight:700;font-size:17px;min-width:120px}
+  .prow .team-dot{font-size:12px;padding:2px 8px;border-radius:99px;font-weight:600}
+  .prow .score{margin-left:auto;font-size:24px;font-weight:800;color:var(--gold);min-width:60px;text-align:right}
+  .qbtns{display:flex;gap:5px;flex-wrap:wrap}
+  .qbtns button{border:0;border-radius:8px;padding:7px 11px;font-weight:800;font-size:14px;color:#fff;background:var(--green)}
+  .qbtns button.neg{background:#5a2a30}
+  .qbtns button:active{transform:scale(.92)}
+  .qbtns input{width:62px;padding:6px 8px}
+  .cols{display:grid;grid-template-columns:2fr 1fr;gap:18px}
+  @media (max-width:900px){.cols{grid-template-columns:1fr}}
+  @media (max-width:640px){
+    .admin{padding:12px}
+    .logo{font-size:36px}
+    nav.tabs button{padding:10px 10px;font-size:15px}
+    .prow,.team-award{flex-wrap:wrap}
+    .prow .qbtns,.team-award .qbtns{order:3;width:100%}
+    .qbtns button{flex:1;padding:10px 0;font-size:16px}
+    .prow .nm{min-width:0}
+  }
+  .log{display:flex;flex-direction:column;gap:6px;max-height:520px;overflow:auto}
+  .log-item{display:flex;gap:8px;align-items:center;font-size:14px;background:var(--panel2);border-radius:8px;padding:7px 10px}
+  .log-item .d{font-weight:800;min-width:38px}
+  .log-item .d.pos{color:#6be39a}.log-item .d.neg{color:#ff7b88}
+  .log-item .t{flex:1}
+  .log-item button{background:none;border:0;color:var(--muted);font-size:13px;text-decoration:underline}
+  .team-award{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;margin-bottom:8px;background:var(--panel2);border-left:6px solid}
+
+  /* teams tab */
+  .team-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-top:14px}
+  .tcol{background:var(--panel2);border-radius:14px;border:2px solid var(--line);display:flex;flex-direction:column;min-height:200px}
+  .tcol.over{outline:3px dashed var(--gold)}
+  .tcol.armed{cursor:copy}
+  .thead{padding:10px;border-radius:12px 12px 0 0;display:flex;gap:8px;align-items:center}
+  .thead input.tname{background:rgba(0,0,0,.25);border:0;color:#fff;font-weight:800;font-size:16px;border-radius:8px;padding:6px 8px;flex:1;min-width:0}
+  .thead input[type=color]{width:32px;height:32px;border:0;background:none;padding:0;cursor:pointer}
+  .tbody{padding:10px;display:flex;flex-direction:column;gap:6px;flex:1}
+  .chip{display:flex;align-items:center;gap:8px;background:#0a1f14;border:1px solid var(--line);border-radius:99px;padding:4px 12px 4px 4px;cursor:grab;user-select:none;font-weight:600}
+  .chip .avatar{width:32px;height:32px;font-size:13px}
+  .chip.sel{outline:3px solid var(--gold)}
+  .chip.dragging{opacity:.4}
+  .ttotal{padding:8px 12px;font-size:13px;color:var(--muted);border-top:1px solid var(--line)}
+  .hint{font-size:13px;color:var(--muted);margin-top:8px}
+
+  /* ---------- TV ---------- */
+  body.tv{overflow:hidden}
+  .tvwrap{position:relative;z-index:1;height:100vh;display:flex;flex-direction:column;padding:2vh 2.5vw}
+  .tvhead{display:flex;align-items:center;gap:2vw;margin-bottom:1.5vh}
+  .tvhead .logo{font-size:7vh}
+  .tvhead .game{font-size:2.6vh;color:var(--muted);font-weight:600}
+  .tvhead .game b{color:var(--text)}
+  .tvhead .pot{font-size:2vh;padding:1vh 1.6vw}
+  .tvhead .pot b{font-size:4.2vh}
+  .tvbody{flex:1;display:flex;gap:2vw;min-height:0}
+  .board{flex:1.6;position:relative;min-height:0}
+  .board.full{flex:1}
+  .lrow{position:absolute;display:flex;align-items:center;gap:1vw;padding:0 1vw;border-radius:1.4vh;background:rgba(15,42,28,.85);border:1px solid var(--line);
+        transition:transform .9s cubic-bezier(.2,.9,.25,1.15), width .3s, height .3s;will-change:transform}
+  .lrow.r1{background:linear-gradient(90deg,rgba(245,197,66,.28),rgba(15,42,28,.85) 60%);border-color:var(--gold);box-shadow:0 0 24px rgba(245,197,66,.25)}
+  .lrow.r2{border-color:#cfd6dc}.lrow.r3{border-color:#cd8a4f}
+  .lrow .rank{font-weight:800;text-align:center;flex:none}
+  .lrow .avatar{flex:none;border:3px solid var(--line)}
+  .lrow.r1 .avatar{border-color:var(--gold)}
+  .lrow .mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:.5vh}
+  .lrow .nm{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:.6vw}
+  .lrow .tag{font-size:.6em;padding:.1em .6em;border-radius:99px;font-weight:600;color:#fff}
+  .bar{height:1.1vh;min-height:6px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--red),var(--gold));transition:width 1s cubic-bezier(.2,.9,.25,1);
+         box-shadow:0 0 12px rgba(245,197,66,.6)}
+  .lrow .sc{font-weight:800;color:var(--gold);text-align:right;flex:none;font-variant-numeric:tabular-nums}
+  .lrow.bump{animation:bump .9s}
+  @keyframes bump{0%{box-shadow:0 0 0 rgba(107,227,154,0)}30%{box-shadow:0 0 40px rgba(107,227,154,.9);background:rgba(47,158,91,.5)}100%{}}
+
+  .teams-panel{flex:1;display:flex;flex-direction:column;gap:1.4vh;min-height:0;overflow:hidden}
+  .tvteam{border-radius:1.6vh;padding:1.2vh 1vw;background:rgba(15,42,28,.85);border:3px solid;position:relative;transition:order .5s}
+  .tvteam .th{display:flex;align-items:center;gap:1vw;margin-bottom:1vh}
+  .tvteam .tn{font-weight:800;font-size:3vh;flex:1}
+  .tvteam .tt{font-weight:800;font-size:3.6vh;color:var(--gold);font-variant-numeric:tabular-nums}
+  .tvteam .crown{position:absolute;top:-2.2vh;right:1vw;font-size:3.4vh}
+  .tvteam .mem{display:flex;flex-wrap:wrap;gap:1vh .8vw}
+  .tvteam .m{display:flex;flex-direction:column;align-items:center;gap:.3vh;font-size:1.6vh;font-weight:600;max-width:8vh;text-align:center}
+  .tvteam .m .avatar{width:6vh;height:6vh;font-size:2.2vh;border:2px solid}
+  .tvteam .m span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:8vh}
+  .tvempty{display:flex;align-items:center;justify-content:center;height:100%;font-size:4vh;color:var(--muted);text-align:center}
+
+  .tvctl{position:fixed;bottom:12px;right:12px;z-index:5;display:flex;gap:8px;opacity:0;transition:opacity .3s}
+  body.tv:hover .tvctl{opacity:1}
+
+  /* points popup */
+  .popup{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;pointer-events:none;background:rgba(0,0,0,.45);animation:pfade 3.6s forwards}
+  .popup .box{text-align:center;animation:ppop 3.6s forwards}
+  .popup .faces{display:flex;justify-content:center;gap:2vh;margin-bottom:2vh;flex-wrap:wrap;max-width:80vw}
+  .popup .faces .avatar{width:18vh;height:18vh;font-size:7vh;border:6px solid var(--gold);box-shadow:0 0 40px rgba(245,197,66,.6)}
+  .popup .faces.many .avatar{width:11vh;height:11vh;font-size:4vh;border-width:4px}
+  .popup .amt{font-size:16vh;font-weight:800;line-height:1;color:var(--gold);text-shadow:0 0 30px rgba(245,197,66,.7),4px 4px 0 var(--red2)}
+  .popup .amt.neg{color:#ff7b88;text-shadow:0 0 30px rgba(255,80,100,.6)}
+  .popup .who{font-size:5vh;font-weight:800}
+  .popup .note{font-size:3vh;color:var(--muted);margin-top:1vh}
+  @keyframes pfade{0%{opacity:0}8%{opacity:1}85%{opacity:1}100%{opacity:0}}
+  @keyframes ppop{0%{transform:scale(.3) rotate(-8deg)}12%{transform:scale(1.12) rotate(2deg)}20%{transform:scale(1) rotate(0)}85%{transform:scale(1)}100%{transform:scale(.8)}}
+  .confetti{position:fixed;top:-3vh;z-index:21;pointer-events:none;width:1.2vh;height:2vh;animation:cfall linear forwards}
+  @keyframes cfall{to{transform:translateY(110vh) rotate(var(--rot)) translateX(var(--dx))}}
+</style>
+</head>
+<body>
+<div id="snow"></div>
+<div id="app"></div>
+
+<script>
+/* ================= State ================= */
+const KEY = 'gamboaGames.v1';
+const IS_TV = location.hash === '#tv';
+const TEAM_PRESETS = [
+  ['Team Rudolph','#d42a3c'], ['Team Grinch','#2f9e5b'], ['Team Frosty','#3a8fd9'], ['Team Tinsel','#e0a520'],
+  ['Team Cocoa','#8a5a3b'], ['Team Jingle','#9b4fd1'], ['Team Blitzen','#e0628f'], ['Team Snowball','#7f97a8']
+];
+const AV_COLORS = ['#d42a3c','#2f9e5b','#3a8fd9','#e0a520','#9b4fd1','#e0628f','#1aa39a','#c8642a'];
+
+function defaults(){ return {players:[], teams:[], log:[], buyIn:5, game:'', lastEvent:null}; }
+function load(){
+  try { return Object.assign(defaults(), JSON.parse(localStorage.getItem(KEY)) || {}); }
+  catch { return defaults(); }
+}
+const clone = o => JSON.parse(JSON.stringify(o));
+let S = load();
+
+/* ---- Sync ----
+   'cloud' mode: state lives on the server (/api/state) so a phone, laptop and the TV all share it.
+   'local' mode: fallback when the API isn't reachable (e.g. opened as a file) — saves in this browser only.
+   Every change is a replayable function; if someone else saved first, we fetch theirs and replay ours on top. */
+let MODE = 'local', VER = 0, serverS = clone(S), pending = [], inflight = false, deferRender = false;
+const PIN_KEY = 'gamboaGames.pin';
+
+function mutate(fn){
+  fn(S);
+  if (MODE === 'local'){
+    try { localStorage.setItem(KEY, JSON.stringify(S)); }
+    catch(e){ alert('Browser storage is full. Try removing a photo or two.'); }
+  } else {
+    pending.push(fn);
+    flush();
+  }
+  render();
+}
+function rebuild(){ S = Object.assign(defaults(), clone(serverS)); pending.forEach(f => f(S)); }
+function adopt(d){ VER = d.v; serverS = Object.assign(defaults(), d.state || {}); rebuild(); }
+
+function api(path, opts = {}){
+  return fetch(path, {...opts, headers: {'Content-Type':'application/json', 'x-admin-pin': localStorage.getItem(PIN_KEY) || '', ...(opts.headers||{})}});
+}
+async function needPin(r){
+  if (r.status !== 401) return false;
+  const pin = prompt('Enter the Gamboa Games admin PIN to make changes:');
+  if (pin === null) return 'cancel';
+  localStorage.setItem(PIN_KEY, pin.trim());
+  return true;
+}
+async function flush(){
+  if (inflight || !pending.length) return;
+  inflight = true; setSync('saving');
+  const batch = pending.length, next = Object.assign(defaults(), clone(serverS));
+  pending.slice(0, batch).forEach(f => f(next));
+  try {
+    const r = await api('api/state', {method:'POST', body: JSON.stringify({base: VER, state: next})});
+    const p = await needPin(r);
+    if (p === 'cancel'){ pending = []; rebuild(); }
+    else if (p) { /* retry with the new PIN below */ }
+    else if (r.status === 409){ const d = await r.json(); VER = d.v; serverS = Object.assign(defaults(), d.state || {}); }
+    else if (r.ok){ VER = (await r.json()).v; serverS = next; pending = pending.slice(batch); }
+    else throw new Error(r.status);
+    setSync('ok');
+  } catch {
+    setSync('error');
+    await new Promise(r => setTimeout(r, 2500));
+  }
+  inflight = false;
+  rebuild(); render(true);
+  flush();
+}
+async function poll(){
+  if (inflight || pending.length) return;
+  try {
+    const r = await fetch('api/state?since=' + VER, {cache:'no-store'});
+    if (!r.ok) throw 0;
+    const d = await r.json();
+    if (!d.unchanged && !inflight && !pending.length){ adopt(d); render(true); }
+    setSync('ok');
+  } catch { setSync('error'); }
+}
+function setSync(s){
+  const el = document.getElementById('sync');
+  if (el) el.dataset.s = s, el.title = ({ok:'Live — synced', saving:'Saving…', error:'Connection problem — retrying'})[s];
+}
+async function uploadPhoto(dataUrl, pid){
+  if (MODE === 'local') return dataUrl;
+  const k = pid + '-' + uid();
+  for (let i = 0; i < 2; i++){
+    const r = await api('api/photo', {method:'POST', body: JSON.stringify({k, data: dataUrl})});
+    const p = await needPin(r);
+    if (p === 'cancel') return null;
+    if (p) continue;
+    if (!r.ok){ alert('Photo upload failed — try again.'); return null; }
+    return 'api/photo?k=' + k;
+  }
+  return null;
+}
+window.addEventListener('storage', e => { if (MODE === 'local' && e.key === KEY) { S = load(); render(); } });
+window.addEventListener('hashchange', () => location.reload());
+
+const uid = () => Math.random().toString(36).slice(2, 10);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const P = id => S.players.find(p => p.id === id);
+const teamOf = pid => S.teams.find(t => t.memberIds.includes(pid));
+const teamTotal = t => t.memberIds.reduce((a, id) => a + (P(id)?.points || 0), 0);
+const pot = () => S.players.length * (Number(S.buyIn) || 0);
+function initials(n){ return n.trim().split(/\s+/).map(w => w[0]).slice(0,2).join('').toUpperCase() || '?'; }
+function avColor(id){ let h = 0; for (const c of id) h = (h*31 + c.charCodeAt(0)) >>> 0; return AV_COLORS[h % AV_COLORS.length]; }
+function avatar(p, style=''){
+  if (!p) return '';
+  return p.photo
+    ? `<div class="avatar" style="${style}"><img src="${p.photo}" alt=""></div>`
+    : `<div class="avatar" style="background:${avColor(p.id)};${style}">${esc(initials(p.name))}</div>`;
+}
+
+/* photo -> square, small jpeg data URL */
+function readPhoto(file){
+  return new Promise((res, rej) => {
+    const fr = new FileReader();
+    fr.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const size = 260, c = document.createElement('canvas');
+        c.width = c.height = size;
+        const s = Math.min(img.width, img.height);
+        c.getContext('2d').drawImage(img, (img.width-s)/2, (img.height-s)/2, s, s, 0, 0, size, size);
+        res(c.toDataURL('image/jpeg', 0.82));
+      };
+      img.onerror = rej; img.src = fr.result;
+    };
+    fr.onerror = rej; fr.readAsDataURL(file);
+  });
+}
+
+/* ================= Actions ================= */
+// Each action builds its random bits (ids, shuffles) up front so the change replays identically.
+function award(ids, delta, note){
+  delta = Number(delta);
+  if (!delta || !ids.length) return;
+  const entry = {id: uid(), ts: Date.now(), ids, delta, note: note || S.game || ''};
+  mutate(S => {
+    ids.forEach(id => { const p = S.players.find(x => x.id === id); if (p) p.points = (p.points || 0) + delta; });
+    S.log.unshift({...entry});
+    S.log = S.log.slice(0, 300);
+    S.lastEvent = {...entry};
+  });
+}
+function undo(logId){
+  mutate(S => {
+    const i = S.log.findIndex(l => l.id === logId);
+    if (i < 0) return;
+    const l = S.log[i];
+    l.ids.forEach(id => { const p = S.players.find(x => x.id === id); if (p) p.points -= l.delta; });
+    S.log.splice(i, 1);
+  });
+}
+function shuffle(a){ a = a.slice(); for (let i = a.length-1; i > 0; i--){ const j = Math.random()*(i+1)|0; [a[i],a[j]] = [a[j],a[i]]; } return a; }
+function splitTeams(n, balanced){
+  n = Math.max(1, Math.min(8, n|0));
+  const newIds = Array.from({length: n}, uid);
+  const order = shuffle(S.players.map(p => p.id));
+  mutate(S => {
+    while (S.teams.length < n){
+      const [name, color] = TEAM_PRESETS[S.teams.length % TEAM_PRESETS.length];
+      S.teams.push({id: newIds[S.teams.length], name, color, memberIds: []});
+    }
+    S.teams = S.teams.slice(0, n);
+    S.teams.forEach(t => t.memberIds = []);
+    const pts = id => S.players.find(p => p.id === id)?.points || 0;
+    const ids = order.filter(id => S.players.some(p => p.id === id));
+    if (balanced){
+      // snake draft by points so teams are evenly matched
+      ids.sort((a,b) => pts(b) - pts(a)).forEach((id, i) => {
+        const round = Math.floor(i / n), pos = i % n;
+        S.teams[round % 2 ? n-1-pos : pos].memberIds.push(id);
+      });
+    } else {
+      ids.forEach((id, i) => S.teams[i % n].memberIds.push(id));
+    }
+  });
+}
+function movePlayer(pid, teamId){
+  mutate(S => {
+    S.teams.forEach(t => t.memberIds = t.memberIds.filter(x => x !== pid));
+    const t = S.teams.find(t => t.id === teamId);
+    if (t) t.memberIds.push(pid);
+  });
+}
+const teamMembers = id => S.teams.find(x => x.id === id)?.memberIds.slice() || [];
+
+/* ================= Admin UI ================= */
+let tab = 'players', pendingPhoto = null, selectedChip = null;
+
+function renderAdmin(){
+  const app = document.getElementById('app');
+  const ae = document.activeElement, focusId = ae && ae.id, selStart = ae && ae.selectionStart;
+  app.innerHTML = `
+  <div class="admin">
+    <header class="top">
+      <h1 class="logo">The Gamboa Games</h1>
+      <button class="btn red" data-act="openTV">📺 Open TV View</button>
+      <span id="sync" data-s="${MODE === 'local' ? 'local' : 'ok'}" title="${MODE === 'local' ? 'Offline mode — saved in this browser only' : 'Live — synced'}"></span>
+      <div class="pot"><small>PRIZE POT</small><b>$${pot()}</b></div>
+    </header>
+    <nav class="tabs">
+      ${[['players','🎅 Players'],['points','⭐ Points'],['teams','🎁 Teams'],['settings','⚙️ Settings']]
+        .map(([k,l]) => `<button data-tab="${k}" class="${tab===k?'active':''}">${l}</button>`).join('')}
+    </nav>
+    <section>${({players:viewPlayers, points:viewPoints, teams:viewTeams, settings:viewSettings})[tab]()}</section>
+  </div>`;
+  if (focusId){ const el = document.getElementById(focusId); if (el){ el.focus(); try{ el.setSelectionRange(selStart, selStart); }catch{} } }
+}
+
+function viewPlayers(){
+  return `
+  <div class="card">
+    <h2>Add a player</h2>
+    <div class="add-form">
+      <label class="photo-pick">
+        <div class="photo-preview" id="pp">${pendingPhoto ? `<img src="${pendingPhoto}">` : '📷'}</div>
+        <input type="file" accept="image/*" id="newPhoto" hidden>
+      </label>
+      <input class="field" id="newName" placeholder="Name" style="flex:1;min-width:180px" autocomplete="off">
+      <button class="btn gold" data-act="addPlayer">+ Add Player</button>
+    </div>
+    <div class="muted" style="margin-bottom:14px">${S.players.length} players · $${S.buyIn} buy-in · tap a photo to change it</div>
+    ${S.players.length ? `<div class="player-grid">${S.players.map(p => `
+      <div class="pcard">
+        <label>${avatar(p)}<input type="file" accept="image/*" data-photo="${p.id}" hidden></label>
+        <div class="nm">${esc(p.name)}</div>
+        <div class="pts">${p.points||0} pts</div>
+        <div class="acts">
+          <button class="btn sm" data-act="rename" data-id="${p.id}">✏️ Rename</button>
+          <button class="btn sm" data-act="delPlayer" data-id="${p.id}">🗑️</button>
+        </div>
+      </div>`).join('')}</div>` : `<div class="empty">No players yet. Add your first one above! 🎄</div>`}
+  </div>`;
+}
+
+function qbtns(attr){
+  return `<div class="qbtns">
+    <button class="neg" data-q="-1" ${attr}>−1</button>
+    <button data-q="1" ${attr}>+1</button>
+    <button data-q="3" ${attr}>+3</button>
+    <button data-q="5" ${attr}>+5</button>
+    <button data-q="10" ${attr}>+10</button>
+    <input class="field" type="number" placeholder="±" ${attr} data-custom>
+  </div>`;
+}
+
+function viewPoints(){
+  const sorted = S.players.slice().sort((a,b) => (b.points||0) - (a.points||0));
+  return `
+  <div class="gamebar card" style="padding:12px 16px">
+    <b>Current game:</b>
+    <input class="field" id="gameName" placeholder="e.g. Ornament Toss" value="${esc(S.game)}" style="flex:1;min-width:200px">
+    <span class="muted">Shows on the TV and in the log</span>
+  </div>
+  <div class="cols">
+    <div class="card">
+      ${S.teams.length ? `<h2>Award a whole team</h2>
+        ${S.teams.map(t => `<div class="team-award" style="border-color:${t.color}">
+          <b style="flex:1">${esc(t.name)} <span class="muted">(${t.memberIds.length})</span></b>
+          ${qbtns(`data-team="${t.id}"`)}
+        </div>`).join('')}<div style="height:14px"></div>` : ''}
+      <h2>Award a player</h2>
+      ${sorted.length ? `<div class="plist">${sorted.map(p => { const t = teamOf(p.id); return `
+        <div class="prow">
+          ${avatar(p)}
+          <div><div class="nm">${esc(p.name)}</div>${t ? `<span class="team-dot" style="background:${t.color}">${esc(t.name)}</span>` : ''}</div>
+          ${qbtns(`data-pid="${p.id}"`)}
+          <div class="score">${p.points||0}</div>
+        </div>`; }).join('')}</div>` : `<div class="empty">Add players first.</div>`}
+    </div>
+    <div class="card">
+      <h2>Recent points</h2>
+      ${S.log.length ? `<div class="log">${S.log.slice(0,60).map(l => `
+        <div class="log-item">
+          <span class="d ${l.delta>0?'pos':'neg'}">${l.delta>0?'+':''}${l.delta}</span>
+          <span class="t">${esc(l.ids.map(id => P(id)?.name || '?').join(', '))}${l.note ? ` <span class="muted">· ${esc(l.note)}</span>` : ''}</span>
+          <button data-act="undo" data-id="${l.id}">undo</button>
+        </div>`).join('')}</div>` : `<div class="muted">Nothing yet.</div>`}
+    </div>
+  </div>`;
+}
+
+function chip(p){
+  return `<div class="chip ${selectedChip===p.id?'sel':''}" draggable="true" data-chip="${p.id}">${avatar(p)}${esc(p.name)}</div>`;
+}
+function viewTeams(){
+  const assigned = new Set(S.teams.flatMap(t => t.memberIds));
+  const bench = S.players.filter(p => !assigned.has(p.id));
+  const n = S.teams.length || 2;
+  return `
+  <div class="card">
+    <div class="row">
+      <b>Number of teams:</b>
+      <input class="field" type="number" id="teamCount" min="2" max="8" value="${n}" style="width:80px">
+      <button class="btn gold" data-act="split">🎲 Random Split</button>
+      <button class="btn" data-act="splitBal">⚖️ Balanced Split (by points)</button>
+      <button class="btn ghost" data-act="emptyTeams">Empty Teams</button>
+      <button class="btn ghost" data-act="noTeams">Remove Teams</button>
+    </div>
+    <div class="hint">Drag players between teams — or tap a player, then tap the team you want them on. Click a team name to rename it.</div>
+    <div class="team-grid">
+      ${S.teams.map(t => `
+        <div class="tcol ${selectedChip?'armed':''}" data-drop="${t.id}" style="border-color:${t.color}">
+          <div class="thead" style="background:${t.color}">
+            <input class="tname" data-tname="${t.id}" value="${esc(t.name)}">
+            <input type="color" data-tcolor="${t.id}" value="${t.color}">
+          </div>
+          <div class="tbody">${t.memberIds.map(P).filter(Boolean).map(chip).join('') || '<span class="muted">Drop players here</span>'}</div>
+          <div class="ttotal">${t.memberIds.length} players · ${teamTotal(t)} pts combined</div>
+        </div>`).join('')}
+      <div class="tcol ${selectedChip?'armed':''}" data-drop="">
+        <div class="thead" style="background:#24382d"><b style="padding:6px 8px">🪑 Bench / Unassigned</b></div>
+        <div class="tbody">${bench.map(chip).join('') || '<span class="muted">Everyone is on a team!</span>'}</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function viewSettings(){
+  return `
+  <div class="card" style="display:flex;flex-direction:column;gap:16px">
+    <div class="row"><b>Buy-in per player ($):</b><input class="field" type="number" id="buyIn" value="${S.buyIn}" style="width:100px"></div>
+    <div class="row">
+      <button class="btn" data-act="export">💾 Download Backup</button>
+      <label class="btn">📂 Restore Backup<input type="file" accept=".json" id="importFile" hidden></label>
+    </div>
+    <div class="row">
+      <button class="btn" data-act="resetPoints">Reset all points to 0</button>
+      <button class="btn red" data-act="wipe">Erase everything</button>
+    </div>
+    <div class="muted">Everything is saved in this browser automatically. Open the TV View in a second window, drag it to the TV, and press F11 (or the Fullscreen button) — it updates live as you award points.</div>
+  </div>`;
+}
+
+/* ---- admin events ---- */
+document.addEventListener('click', async e => {
+  if (IS_TV) return;
+  const t = e.target.closest('[data-tab],[data-act],[data-q],[data-chip],[data-drop]');
+  if (!t) return;
+  if (t.dataset.tab){ tab = t.dataset.tab; selectedChip = null; return render(); }
+  if (t.dataset.q){ return award(t.dataset.team ? teamMembers(t.dataset.team) : [t.dataset.pid], t.dataset.q); }
+  if (t.dataset.chip !== undefined){
+    selectedChip = selectedChip === t.dataset.chip ? null : t.dataset.chip;
+    return render();
+  }
+  if (t.dataset.drop !== undefined){
+    if (selectedChip){ const id = selectedChip; selectedChip = null; movePlayer(id, t.dataset.drop); }
+    return;
+  }
+  const act = t.dataset.act, id = t.dataset.id;
+  if (act === 'openTV') window.open(location.href.split('#')[0] + '#tv', 'gamboaTV', 'width=1280,height=720');
+  if (act === 'addPlayer') addPlayer();
+  if (act === 'rename'){
+    const n = prompt('New name', P(id).name)?.trim();
+    if (n) mutate(S => { const p = S.players.find(x => x.id === id); if (p) p.name = n; });
+  }
+  if (act === 'delPlayer'){
+    if (confirm(`Remove ${P(id).name}? Their points will be lost.`)){
+      mutate(S => {
+        S.players = S.players.filter(x => x.id !== id);
+        S.teams.forEach(t => t.memberIds = t.memberIds.filter(x => x !== id));
+      });
+    }
+  }
+  if (act === 'undo') undo(id);
+  if (act === 'split' || act === 'splitBal'){
+    const n = Number(document.getElementById('teamCount').value) || 2;
+    if (S.players.length < n) return alert('Not enough players for that many teams.');
+    splitTeams(n, act === 'splitBal');
+  }
+  if (act === 'emptyTeams') mutate(S => S.teams.forEach(t => t.memberIds = []));
+  if (act === 'noTeams' && confirm('Remove all teams?')) mutate(S => { S.teams = []; });
+  if (act === 'resetPoints' && confirm('Reset every player to 0 points?')) mutate(S => { S.players.forEach(p => p.points = 0); S.log = []; S.lastEvent = null; });
+  if (act === 'wipe' && confirm('Erase ALL players, photos, teams and points? This cannot be undone.')) mutate(S => { Object.keys(S).forEach(k => delete S[k]); Object.assign(S, defaults()); });
+  if (act === 'export'){
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(S)], {type:'application/json'}));
+    a.download = 'gamboa-games-backup.json'; a.click();
+  }
+});
+
+let adding = false;
+async function addPlayer(){
+  const inp = document.getElementById('newName');
+  const name = inp.value.trim();
+  if (!name) return inp.focus();
+  if (adding) return;
+  adding = true;
+  const id = uid();
+  const photo = pendingPhoto ? await uploadPhoto(pendingPhoto, id) : null;
+  adding = false;
+  if (pendingPhoto && !photo) return;   // upload cancelled/failed: keep the form filled in
+  pendingPhoto = null;
+  inp.value = '';
+  mutate(S => { if (!S.players.some(p => p.id === id)) S.players.push({id, name, photo, points: 0}); });
+  document.getElementById('newName')?.focus();
+}
+
+document.addEventListener('keydown', e => {
+  if (IS_TV) return;
+  if (e.key === 'Enter' && e.target.id === 'newName') addPlayer();
+  if (e.key === 'Enter' && e.target.dataset.custom !== undefined){
+    const v = Number(e.target.value);
+    if (v){ const el = e.target; el.value = ''; el.blur(); award(el.dataset.team ? teamMembers(el.dataset.team) : [el.dataset.pid], v); }
+  }
+  if (e.key === 'Enter' && e.target.classList.contains('tname')) e.target.blur();
+});
+
+document.addEventListener('change', async e => {
+  if (IS_TV) return;
+  const el = e.target;
+  if (el.id === 'newPhoto' && el.files[0]){
+    pendingPhoto = await readPhoto(el.files[0]);
+    document.getElementById('pp').innerHTML = `<img src="${pendingPhoto}">`;
+  }
+  if (el.dataset.photo && el.files[0]){
+    const pid = el.dataset.photo;
+    const photo = await uploadPhoto(await readPhoto(el.files[0]), pid);
+    if (photo) mutate(S => { const p = S.players.find(x => x.id === pid); if (p) p.photo = photo; });
+  }
+  if (el.id === 'gameName'){ const g = el.value.trim(); mutate(S => { S.game = g; }); }
+  if (el.id === 'buyIn'){ const b = Math.max(0, Number(el.value) || 0); mutate(S => { S.buyIn = b; }); }
+  if (el.dataset.tname){ const id = el.dataset.tname, n = el.value.trim(); if (n) mutate(S => { const t = S.teams.find(x => x.id === id); if (t) t.name = n; }); }
+  if (el.dataset.tcolor){ const id = el.dataset.tcolor, c = el.value; mutate(S => { const t = S.teams.find(x => x.id === id); if (t) t.color = c; }); }
+  if (el.id === 'importFile' && el.files[0]){
+    let d;
+    try { d = JSON.parse(await el.files[0].text()); if (!Array.isArray(d.players)) throw 0; }
+    catch { return alert("That file doesn't look like a Gamboa Games backup."); }
+    for (const p of d.players) if (p.photo?.startsWith('data:') && MODE === 'cloud') p.photo = await uploadPhoto(p.photo, p.id);
+    mutate(S => { Object.keys(S).forEach(k => delete S[k]); Object.assign(S, defaults(), clone(d)); });
+    alert('Backup restored!');
+  }
+});
+
+/* drag & drop between teams */
+document.addEventListener('dragstart', e => {
+  const c = e.target.closest?.('[data-chip]'); if (!c) return;
+  e.dataTransfer.setData('text/plain', c.dataset.chip); c.classList.add('dragging');
+});
+document.addEventListener('dragend', e => e.target.classList?.remove('dragging'));
+document.addEventListener('dragover', e => {
+  const z = e.target.closest?.('[data-drop]'); if (!z) return;
+  e.preventDefault();
+  document.querySelectorAll('.tcol.over').forEach(x => x !== z && x.classList.remove('over'));
+  z.classList.add('over');
+});
+document.addEventListener('drop', e => {
+  const z = e.target.closest?.('[data-drop]'); if (!z) return;
+  e.preventDefault();
+  const id = e.dataTransfer.getData('text/plain');
+  if (id) movePlayer(id, z.dataset.drop);
+});
+
+/* ================= TV UI ================= */
+const shown = {};            // displayed score per player (for count-up)
+const rowEls = {};           // persistent DOM rows for smooth reordering
+let seenEvent = S.lastEvent?.id;
+
+function renderTV(){
+  const app = document.getElementById('app');
+  if (!app.querySelector('.tvwrap')){
+    app.innerHTML = `
+      <div class="tvwrap">
+        <div class="tvhead">
+          <h1 class="logo">The Gamboa Games</h1>
+          <div class="game" id="tvGame"></div>
+          <div class="pot"><small>PRIZE POT</small><b id="tvPot"></b></div>
+        </div>
+        <div class="tvbody">
+          <div class="board" id="board"></div>
+          <div class="teams-panel" id="teamsPanel"></div>
+        </div>
+      </div>
+      <div class="tvctl"><button class="btn sm" onclick="document.documentElement.requestFullscreen?.()">⛶ Fullscreen</button></div>`;
+  }
+  document.getElementById('tvGame').innerHTML = S.game ? `Now playing: <b>${esc(S.game)}</b>` : '';
+  document.getElementById('tvPot').textContent = '$' + pot();
+  renderBoard();
+  renderTeamsPanel();
+  checkEvent();
+}
+
+function renderBoard(){
+  const board = document.getElementById('board');
+  const hasTeams = S.teams.some(t => t.memberIds.length);
+  board.classList.toggle('full', !hasTeams);
+  document.getElementById('teamsPanel').style.display = hasTeams ? '' : 'none';
+
+  if (!S.players.length){
+    board.innerHTML = `<div class="tvempty">🎄 Waiting for players… 🎄</div>`;
+    for (const k in rowEls) delete rowEls[k];
+    return;
+  }
+  board.querySelector('.tvempty')?.remove();
+
+  const sorted = S.players.slice().sort((a,b) => (b.points||0) - (a.points||0) || a.name.localeCompare(b.name));
+  const max = Math.max(1, ...sorted.map(p => p.points || 0));
+  const W = board.clientWidth, H = board.clientHeight;
+  const cols = sorted.length > 12 ? 2 : 1;
+  const perCol = Math.ceil(sorted.length / cols);
+  const gap = Math.max(4, H * 0.008);
+  const rowH = Math.min(H * 0.14, (H - gap * (perCol - 1)) / perCol);
+  const colW = (W - (cols - 1) * 16) / cols;
+  const fs = Math.max(12, rowH * 0.32);
+
+  // drop rows for removed players
+  for (const id in rowEls) if (!P(id)){ rowEls[id].remove(); delete rowEls[id]; delete shown[id]; }
+
+  let rank = 0, prev = null;
+  sorted.forEach((p, i) => {
+    const pts = p.points || 0;
+    if (pts !== prev){ rank = i + 1; prev = pts; }
+    let el = rowEls[p.id];
+    const isNew = !el;
+    if (isNew){
+      el = document.createElement('div');
+      el.className = 'lrow';
+      el.innerHTML = `<div class="rank"></div><div class="av"></div><div class="mid"><div class="nm"></div><div class="bar"><i style="width:0"></i></div></div><div class="sc"></div>`;
+      board.appendChild(el);
+      rowEls[p.id] = el;
+      shown[p.id] = pts;
+    }
+    const col = Math.floor(i / perCol), r = i % perCol;
+    el.style.width = colW + 'px';
+    el.style.height = rowH + 'px';
+    el.style.fontSize = fs + 'px';
+    el.style.transform = `translate(${col * (colW + 16)}px, ${r * (rowH + gap)}px)`;
+    el.classList.remove('r1','r2','r3');
+    if (pts > 0 && rank <= 3) el.classList.add('r' + rank);
+
+    const medal = pts > 0 ? ({1:'🥇',2:'🥈',3:'🥉'})[rank] : null;
+    const rk = el.querySelector('.rank');
+    rk.style.width = rowH * 0.55 + 'px';
+    rk.style.fontSize = (medal ? fs * 1.5 : fs * 1.1) + 'px';
+    rk.textContent = medal || rank;
+
+    const avSize = rowH * 0.78;
+    const avKey = (p.photo ? p.photo.length + p.photo.slice(-20) : 'x') + p.name + avSize;
+    const av = el.querySelector('.av');
+    if (av.dataset.k !== avKey){ av.dataset.k = avKey; av.innerHTML = avatar(p, `width:${avSize}px;height:${avSize}px;font-size:${avSize*0.38}px`); }
+
+    const t = teamOf(p.id);
+    el.querySelector('.nm').innerHTML = `${esc(p.name)}${t ? `<span class="tag" style="background:${t.color}">${esc(t.name)}</span>` : ''}`;
+    el.querySelector('.bar i').style.width = Math.max(0, pts / max * 100) + '%';
+    el.querySelector('.sc').style.minWidth = fs * 2.6 + 'px';
+    el.querySelector('.sc').style.fontSize = fs * 1.35 + 'px';
+    countTo(el.querySelector('.sc'), p.id, pts, el);
+  });
+}
+
+function countTo(node, id, target, row){
+  const from = shown[id] ?? target;
+  if (from === target){ node.textContent = target; return; }
+  shown[id] = target;
+  row.classList.remove('bump'); void row.offsetWidth; row.classList.add('bump');
+  const start = performance.now(), dur = 1000;
+  (function step(now){
+    const k = Math.min(1, (now - start) / dur), e = 1 - Math.pow(1 - k, 3);
+    node.textContent = Math.round(from + (target - from) * e);
+    if (k < 1 && shown[id] === target) requestAnimationFrame(step);
+  })(start);
+}
+
+function renderTeamsPanel(){
+  const panel = document.getElementById('teamsPanel');
+  const teams = S.teams.filter(t => t.memberIds.length).map(t => ({t, total: teamTotal(t)})).sort((a,b) => b.total - a.total);
+  if (!teams.length){ panel.innerHTML = ''; return; }
+  const top = teams[0].total;
+  panel.innerHTML = teams.map(({t, total}) => `
+    <div class="tvteam" style="border-color:${t.color};background:linear-gradient(135deg, ${t.color}33, rgba(15,42,28,.9) 60%)">
+      ${total > 0 && total === top ? '<div class="crown">👑</div>' : ''}
+      <div class="th"><div class="tn" style="color:${t.color};filter:brightness(1.35)">${esc(t.name)}</div><div class="tt">${total}</div></div>
+      <div class="mem">${t.memberIds.map(P).filter(Boolean).map(p => `
+        <div class="m">${avatar(p, `border-color:${t.color}`)}<span>${esc(p.name.split(' ')[0])}</span></div>`).join('')}</div>
+    </div>`).join('');
+}
+
+function checkEvent(){
+  const ev = S.lastEvent;
+  if (!ev || ev.id === seenEvent) return;
+  seenEvent = ev.id;
+  if (Date.now() - ev.ts > 15000) return;  // don't replay stale events
+  const ps = ev.ids.map(P).filter(Boolean);
+  if (!ps.length) return;
+  const many = ps.length > 3;
+  const team = ps.length > 1 ? S.teams.find(t => t.memberIds.length === ev.ids.length && ev.ids.every(id => t.memberIds.includes(id))) : null;
+  const who = team ? team.name : ps.length === 1 ? ps[0].name : ps.map(p => p.name).join(' & ');
+  document.querySelectorAll('.popup').forEach(x => x.remove());
+  const pop = document.createElement('div');
+  pop.className = 'popup';
+  pop.innerHTML = `<div class="box">
+    <div class="faces ${many?'many':''}">${ps.map(p => avatar(p)).join('')}</div>
+    <div class="amt ${ev.delta<0?'neg':''}">${ev.delta>0?'+':''}${ev.delta}</div>
+    <div class="who">${esc(who)}</div>
+    ${ev.note ? `<div class="note">${esc(ev.note)}</div>` : ''}
+  </div>`;
+  document.body.appendChild(pop);
+  setTimeout(() => pop.remove(), 3700);
+  if (ev.delta > 0) confetti(ev.delta >= 5 ? 140 : 70);
+}
+
+function confetti(n){
+  const cols = ['#d42a3c','#2f9e5b','#f5c542','#ffffff','#3a8fd9'];
+  for (let i = 0; i < n; i++){
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.style.left = Math.random() * 100 + 'vw';
+    c.style.background = cols[i % cols.length];
+    c.style.setProperty('--rot', (Math.random() * 1440 - 720) + 'deg');
+    c.style.setProperty('--dx', (Math.random() * 30 - 15) + 'vw');
+    c.style.animationDuration = 2.2 + Math.random() * 2 + 's';
+    c.style.animationDelay = Math.random() * .6 + 's';
+    c.style.borderRadius = Math.random() > .5 ? '50%' : '2px';
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 5000);
+  }
+}
+
+/* ================= Boot ================= */
+function render(remote){
+  if (IS_TV) return renderTV();
+  // An update from another device shouldn't wipe out what's being typed in a field that a
+  // redraw can't restore (custom points box, team name) — wait until it loses focus.
+  const a = document.activeElement;
+  if (remote && a && a.tagName === 'INPUT' && !a.id && a.type !== 'file' && a.type !== 'color' && a.closest('#app')){ deferRender = true; return; }
+  deferRender = false;
+  renderAdmin();
+}
+document.addEventListener('focusout', () => setTimeout(() => { if (deferRender) render(); }, 0));
+if (IS_TV){
+  document.body.classList.add('tv');
+  document.title = 'Gamboa Games — Scoreboard';
+  window.addEventListener('resize', renderBoard);
+}
+(function snow(){
+  const box = document.getElementById('snow');
+  const count = IS_TV ? 60 : 30;
+  for (let i = 0; i < count; i++){
+    const f = document.createElement('div');
+    f.className = 'flake';
+    f.textContent = Math.random() > .3 ? '•' : '❄';
+    f.style.left = Math.random() * 100 + 'vw';
+    f.style.fontSize = 6 + Math.random() * 16 + 'px';
+    f.style.opacity = .25 + Math.random() * .6;
+    f.style.setProperty('--drift', (Math.random() * 80 - 40) + 'px');
+    f.style.animationDuration = 8 + Math.random() * 14 + 's';
+    f.style.animationDelay = -Math.random() * 20 + 's';
+    box.appendChild(f);
+  }
+})();
+(async function boot(){
+  if (location.protocol.startsWith('http')){
+    try {
+      const r = await fetch('api/state', {cache:'no-store'});
+      const d = r.ok && (r.headers.get('content-type') || '').includes('json') ? await r.json() : null;
+      if (d){
+        MODE = 'cloud';
+        adopt(d);
+        // first run against an empty server: offer to move this browser's saved data up
+        const local = load();
+        if (!d.state && local.players.length && !IS_TV && confirm(`Upload the ${local.players.length} players saved in this browser to the live site?`)){
+          for (const p of local.players) if (p.photo?.startsWith('data:')) p.photo = await uploadPhoto(p.photo, p.id);
+          mutate(S => Object.assign(S, local));
+        }
+        setInterval(poll, 1500);
+      }
+    } catch {}
+  }
+  seenEvent = S.lastEvent?.id;
+  render();
+})();
+</script>
+</body>
+</html>
