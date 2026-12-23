@@ -229,9 +229,8 @@
   .bubble::after{content:'';position:absolute;right:-2.1vh;bottom:3vh;border:1.1vh solid transparent;border-left:2vh solid #fffaf0}
   .bubble .who{display:block;font-size:1.4vh;color:var(--red);letter-spacing:.18em;text-transform:uppercase;font-weight:800;margin-bottom:.4vh}
 
-  .tvctl{position:fixed;bottom:12px;left:12px;z-index:25;display:flex;gap:8px;align-items:center;opacity:.25;transition:opacity .3s}
-  body.tv:hover .tvctl,.tvctl:has(.pulse){opacity:1}
-  .btn.pulse{background:var(--gold);color:#2a1a00;animation:pulse .8s ease-in-out infinite alternate}
+  .tvctl{position:fixed;bottom:12px;left:12px;z-index:5;display:flex;gap:8px;opacity:0;transition:opacity .3s}
+  body.tv:hover .tvctl{opacity:1}
 
   /* points popup */
   .popup{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;pointer-events:none;background:rgba(0,0,0,.45);animation:pfade 3.4s forwards}
@@ -464,67 +463,20 @@ function nutcracker(cls=''){
     <rect x="32" y="314" width="96" height="9" rx="4.5" fill="#f5c542"/>
   </svg>`;
 }
-/* ---- Voice (browser text-to-speech; browsers only allow it after a click on the page) ---- */
-const VOICE_PREF = 'gamboaGames.voiceOn', VOICE_NAME = 'gamboaGames.voiceName';
-const canSpeak = 'speechSynthesis' in window;
-let voiceOn = false;
-const enVoices = () => canSpeak ? speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)) : [];
-function pickVoice(){
-  const vs = enVoices(), saved = localStorage.getItem(VOICE_NAME);
-  return vs.find(v => v.name === saved)
-      || vs.find(v => /Google UK English Male|Daniel|Ryan|Guy|Christopher|Thomas|Arthur/i.test(v.name))
-      || vs.find(v => /male/i.test(v.name) && !/female/i.test(v.name))
-      || vs[0];
-}
-function speak(text, done){
-  if (!voiceOn || !canSpeak) return false;
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text.replace(/[^\p{L}\p{N}\p{P}\s$+]/gu, '').replace(/\+(\d)/g, 'plus $1'));
-  const v = pickVoice();
-  if (v) u.voice = v;
-  u.pitch = 1.1; u.rate = 1.03;
-  u.onend = u.onerror = done;
-  speechSynthesis.speak(u);
-  return true;
-}
-function setVoice(on){
-  voiceOn = on && canSpeak;
-  localStorage.setItem(VOICE_PREF, voiceOn ? '1' : '');
-  renderVoiceCtl();
-}
-function renderVoiceCtl(){
-  const btn = document.getElementById('voiceBtn'), sel = document.getElementById('voiceSel');
-  if (!btn) return;
-  const wantsOn = localStorage.getItem(VOICE_PREF) === '1';
-  btn.textContent = !canSpeak ? '🔇 No voice on this browser' : voiceOn ? '🔊 Voice on' : wantsOn ? '🔊 Click to turn voice on' : '🔇 Voice off';
-  btn.classList.toggle('gold', voiceOn);
-  btn.classList.toggle('pulse', !voiceOn && wantsOn);
-  const cur = pickVoice()?.name;
-  sel.innerHTML = enVoices().map(v => `<option ${v.name === cur ? 'selected' : ''}>${esc(v.name)}</option>`).join('');
-  sel.style.display = voiceOn ? '' : 'none';
-  document.getElementById('voiceTest').style.display = voiceOn ? '' : 'none';
-}
-
-let lastTalk = 0, typer = null, talkId = 0;
+let lastTalk = 0, typer = null;
 function say(text){
   if (!IS_TV) return;
   const b = document.getElementById('bubbleText'), nut = document.querySelector('.host .nut');
   if (!b || !nut) return;
   clearInterval(typer);
-  const id = ++talkId;
   lastTalk = Date.now();
   b.textContent = '';
   nut.classList.add('talking');
-  // keep the jaw moving until both the typing and the speech are finished
-  let typed = false, spoken = false;
-  const finish = () => { if (typed && spoken && id === talkId) setTimeout(() => id === talkId && nut.classList.remove('talking'), 200); };
-  spoken = !speak(text, () => { spoken = true; finish(); });
-  if (!spoken) setTimeout(() => { spoken = true; finish(); }, 12000);   // safety net if speech never reports back
   let i = 0;
   typer = setInterval(() => {
     b.textContent = text.slice(0, ++i);
-    if (i >= text.length){ clearInterval(typer); typed = true; finish(); }
-  }, voiceOn ? 45 : 32);
+    if (i >= text.length){ clearInterval(typer); setTimeout(() => nut.classList.remove('talking'), 250); }
+  }, 32);
 }
 const pick = a => a[Math.random() * a.length | 0];
 function idleLine(){
@@ -1020,13 +972,7 @@ function renderTV(){
           </div>
         </div>
       </div>
-      <div class="tvctl">
-        <button class="btn sm" id="voiceBtn"></button>
-        <select class="field" id="voiceSel" style="padding:5px 8px;font-size:13px;max-width:240px"></select>
-        <button class="btn sm" id="voiceTest">▶ Test voice</button>
-        <button class="btn sm" onclick="document.documentElement.requestFullscreen?.()">⛶ Fullscreen</button>
-      </div>`;
-    renderVoiceCtl();
+      <div class="tvctl"><button class="btn sm" onclick="document.documentElement.requestFullscreen?.()">⛶ Fullscreen</button></div>`;
   }
   renderNowPlaying();
   document.getElementById('tvPot').textContent = '$' + pot();
@@ -1270,21 +1216,6 @@ if (IS_TV){
   document.body.classList.add('tv');
   document.title = 'Gamboa Games — Scoreboard';
   window.addEventListener('resize', () => { renderBoard(); renderTeamsPanel(); });
-  if (canSpeak) speechSynthesis.addEventListener?.('voiceschanged', renderVoiceCtl);
-  document.addEventListener('click', e => {
-    if (e.target.id === 'voiceBtn'){
-      const turningOn = !voiceOn;
-      setVoice(turningOn);
-      if (turningOn) say(`Ho ho! Captain Crackers here. Can everybody hear me?`); else speechSynthesis?.cancel();
-    } else if (e.target.id === 'voiceTest'){
-      say(pick([`Testing, testing! Is this thing on? Ho ho!`, `Welcome to the Gamboa Games! Let's get cracking!`, `Ten points to Abuela! Nutty good!`]));
-    } else if (!voiceOn && localStorage.getItem(VOICE_PREF) === '1' && !e.target.closest('.tvctl')){
-      setVoice(true);   // voice was on last time: any click on the page re-enables it
-    }
-  });
-  document.addEventListener('change', e => {
-    if (e.target.id === 'voiceSel'){ localStorage.setItem(VOICE_NAME, e.target.value); say(`How do I sound now? Ho ho!`); }
-  });
   setInterval(() => { if (Date.now() - lastTalk > 24000 && !document.querySelector('.reveal,.gintro,.popup')) say(idleLine()); }, 4000);
 }
 (function snow(){
