@@ -37,7 +37,7 @@
   header.top{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:18px}
   .brand{display:flex;align-items:center;gap:10px}
   .brand .nut{height:64px;animation:none}
-  .logo{font-family:var(--title);font-size:46px;line-height:1;color:var(--gold);text-shadow:0 0 18px rgba(245,197,66,.35),2px 2px 0 var(--red2);margin:0}
+  .logo{font-family:var(--title);font-size:46px;line-height:1;color:var(--gold);text-shadow:0 0 18px rgba(245,197,66,.35),2px 2px 0 var(--red2);margin:0;white-space:nowrap}
   #sync{margin-left:auto;font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px}
   #sync::before{content:'';width:10px;height:10px;border-radius:50%;background:#6be39a;box-shadow:0 0 8px #6be39a}
   #sync::after{content:'Live'}
@@ -47,9 +47,25 @@
   #sync[data-s=error]::after{content:'Reconnecting…'}
   #sync[data-s=local]::before{background:#888;box-shadow:none}
   #sync[data-s=local]::after{content:'Offline mode'}
-  .pot{background:linear-gradient(135deg,var(--gold),#e0a520);color:#2a1a00;border-radius:14px;padding:8px 16px;font-weight:800;text-align:center;box-shadow:0 4px 16px rgba(245,197,66,.25)}
-  .pot small{display:block;font-weight:600;font-size:12px;opacity:.75}
-  .pot b{font-size:26px}
+  /* prize pot: gold money look */
+  .pot{position:relative;overflow:hidden;text-align:center;border-radius:14px;padding:8px 18px;
+       background:radial-gradient(ellipse at 50% 0%, #2f6a43, #0b2416 75%);border:3px solid var(--gold);
+       box-shadow:0 0 22px rgba(245,197,66,.45), inset 0 0 18px rgba(245,197,66,.18);animation:potGlow 2.4s ease-in-out infinite alternate}
+  .pot small{display:block;font-weight:800;font-size:11px;letter-spacing:.22em;color:var(--gold2)}
+  .pot b{display:block;font-size:30px;font-weight:900;line-height:1.05;
+         background:linear-gradient(180deg,#fffbe0 0%,#ffe066 35%,#f0b400 55%,#b07800 75%,#ffe680 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+         filter:drop-shadow(0 2px 0 #5c3d00) drop-shadow(0 0 10px rgba(255,215,0,.55))}
+  .pot::after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 40%,rgba(255,255,255,.35) 50%,transparent 60%);background-size:250% 100%;animation:shine 3s linear infinite;pointer-events:none}
+  .pot .spark{position:absolute;font-style:normal;color:#fff8c4;text-shadow:0 0 6px #ffd84d;animation:twinkle 1.8s ease-in-out infinite;pointer-events:none}
+  .pot.cha{animation:cha .9s cubic-bezier(.2,.9,.25,1.4)}
+  @keyframes potGlow{to{box-shadow:0 0 38px rgba(245,197,66,.75), inset 0 0 24px rgba(245,197,66,.28)}}
+  @keyframes cha{0%{transform:scale(1)}30%{transform:scale(1.3) rotate(-3deg)}60%{transform:scale(.95)}100%{transform:scale(1)}}
+  @keyframes twinkle{0%,100%{transform:scale(0) rotate(0);opacity:0}50%{transform:scale(1) rotate(90deg);opacity:1}}
+  @keyframes shine{from{background-position:150% 0}to{background-position:-100% 0}}
+  .money{position:fixed;top:-8vh;z-index:30;pointer-events:none;font-size:5vh;animation:cfall linear forwards}
+  .potbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px;padding:12px 16px}
+  .potbar .amt{font-size:26px;font-weight:900;color:var(--gold)}
+  .potbar button.add{border:0;border-radius:8px;padding:8px 12px;font-weight:800;color:#0b2416;background:linear-gradient(180deg,#ffe680,#e0a520)}
   .btn{border:0;border-radius:10px;padding:10px 16px;font-weight:600;font-size:15px;background:var(--panel2);color:var(--text);border:1px solid var(--line);transition:transform .1s,background .15s;text-decoration:none;display:inline-block}
   .btn:hover{background:#1b4530}
   .btn:active{transform:scale(.96)}
@@ -192,13 +208,27 @@
   body.tv{overflow:hidden}
   .tvwrap{position:relative;z-index:1;height:100vh;display:flex;flex-direction:column;padding:2vh 2.5vw}
   .tvhead{display:flex;align-items:stretch;gap:1.6vw;margin-bottom:1.8vh}
-  .tvhead .logo{font-size:5.4vh;align-self:center;width:15vw;line-height:1}
-  .tvhead .pot{font-size:2vh;padding:1vh 1.6vw;align-self:center}
-  .tvhead .pot b{font-size:4.6vh}
+  .tvhead .logo{font-size:5.6vh;align-self:center;line-height:1;white-space:nowrap}
+  .tvhead .pot{padding:1vh 1.8vw;align-self:center;border-width:.4vh;border-radius:1.8vh}
+  .tvhead .pot small{font-size:1.5vh}
+  .tvhead .pot b{font-size:6vh}
+  .tvhead .pot .spark{font-size:1.8vh}
+  /* metallic medals */
+  .medal{position:relative;display:inline-flex;align-items:center;justify-content:center;width:1.7em;height:1.7em;border-radius:50%;font-weight:900;font-size:.95em;line-height:1}
+  .medal::after{content:'';position:absolute;inset:0;border-radius:50%;background:linear-gradient(120deg,transparent 35%,rgba(255,255,255,.9) 50%,transparent 65%);background-size:250% 100%;animation:shine 2.4s linear infinite}
+  .medal.m1{color:#6b4500;border:.1em solid #fff2a8;background:radial-gradient(circle at 32% 26%,#fffdf0 0,#ffe566 20%,#f5b700 48%,#a86f00 78%,#ffd84d 100%);
+            box-shadow:0 0 .7em rgba(255,210,0,.95),0 0 1.6em rgba(255,190,0,.5),inset 0 -.12em .18em rgba(0,0,0,.3)}
+  .medal.m2{color:#33414b;border:.1em solid #fff;background:radial-gradient(circle at 32% 26%,#fff 0,#eef3f6 22%,#b9c4cc 50%,#6f7c86 80%,#dfe6ea 100%);
+            box-shadow:0 0 .6em rgba(220,235,255,.85),inset 0 -.12em .18em rgba(0,0,0,.3)}
+  .medal.m3{color:#4a2408;border:.1em solid #ffd2a6;background:radial-gradient(circle at 32% 26%,#fff0e0 0,#f1b27a 22%,#c0702f 50%,#6e3a14 80%,#e8a066 100%);
+            box-shadow:0 0 .6em rgba(240,150,80,.8),inset 0 -.12em .18em rgba(0,0,0,.3)}
+  .medal i{position:absolute;font-style:normal;color:#fff;text-shadow:0 0 .35em #fff,0 0 .7em #ffe066;animation:twinkle 1.6s ease-in-out infinite;z-index:1}
+  .medal .s1{top:-.45em;right:-.3em;font-size:.6em}
+  .medal .s2{bottom:-.3em;left:-.4em;font-size:.45em;animation-delay:.8s}
+  .medal .s3{top:-.1em;left:-.6em;font-size:.4em;animation-delay:.4s}
   .np{flex:1;text-align:center;border-radius:2vh;padding:1.2vh 2vw;background:linear-gradient(135deg,#c8102e,#6e0a1a);border:.4vh solid var(--gold);
       box-shadow:0 0 30px rgba(245,197,66,.35);position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
   .np::after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 40%,rgba(255,255,255,.18) 50%,transparent 60%);background-size:250% 100%;animation:shine 4s linear infinite;pointer-events:none}
-  @keyframes shine{from{background-position:150% 0}to{background-position:-100% 0}}
   .np-label{font-size:2vh;letter-spacing:.45em;font-weight:800;color:var(--gold2)}
   .np-label .badge{font-size:1.6vh;letter-spacing:0;margin-left:.8vw}
   .np-name{font-size:6.6vh;font-weight:800;line-height:1.05;text-shadow:0 .4vh 0 rgba(0,0,0,.35)}
@@ -337,7 +367,7 @@ const TEAM_PRESETS = [
 ];
 const AV_COLORS = ['#d42a3c','#2f9e5b','#3a8fd9','#e0a520','#9b4fd1','#e0628f','#1aa39a','#c8642a'];
 
-function defaults(){ return {players:[], teams:[], games:[], currentGameId:null, log:[], buyIn:5, lastEvent:null, reveal:null, match:null}; }
+function defaults(){ return {players:[], teams:[], games:[], currentGameId:null, log:[], buyIn:5, bonus:0, lastEvent:null, reveal:null, match:null}; }
 function load(){
   try { return Object.assign(defaults(), JSON.parse(localStorage.getItem(KEY)) || {}); }
   catch { return defaults(); }
@@ -437,7 +467,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const P = id => S.players.find(p => p.id === id);
 const teamOf = pid => S.teams.find(t => t.memberIds.includes(pid));
 const teamTotal = t => t.memberIds.reduce((a, id) => a + (P(id)?.points || 0), 0);
-const pot = () => S.players.length * (Number(S.buyIn) || 0);
+const pot = () => S.players.length * (Number(S.buyIn) || 0) + (Number(S.bonus) || 0);
 const curGame = () => S.games.find(g => g.id === S.currentGameId) || null;
 const typeBadge = g => g.type === 'team' ? '<span class="badge team">👥 Team game</span>' : '<span class="badge solo">👤 Solo game</span>';
 /* ---- Christmas avatars: a random critter in a Santa hat (no photos) ---- */
@@ -513,8 +543,21 @@ function idleLine(){
   const sorted = S.players.slice().sort((a,b) => (b.points||0) - (a.points||0));
   const lead = sorted[0], g = curGame();
   const teams = S.teams.filter(t => t.memberIds.length).map(t => ({t, n: teamTotal(t)})).sort((a,b) => b.n - a.n);
-  const lines = [
+  const potLines = [
     `The prize pot is up to $${pot()}! Worth cracking a few nuts for.`,
+    `That pot is looking a little hungry. Who's throwing in another dollar?`,
+    `Everybody toss in a buck! Make it rain, elves!`,
+    `Big pots make big legends. Feed the pot!`,
+    `I've seen bigger pots in my cupboard. Come on, pay up!`,
+    `If Grandma can throw in a dollar, so can you!`,
+    `A dollar in the pot is worth two in your pocket. I think. I'm a nutcracker, not a banker.`,
+    `Want the winner to really celebrate? Fatten up that pot!`,
+    `Psst. Your wallet's looking heavy. Lighten it up. Pot's right there.`,
+    `Somebody chip in and make Captain Crackers proud!`,
+    `Pot's looking good... but it could look GREAT. Just saying.`,
+  ];
+  if (Math.random() < 0.4) return pick(potLines);
+  const lines = [
     `Stay hydrated, elves. Eggnog counts. Probably.`,
     `I've cracked thousands of walnuts. None as tough as this crowd!`,
     `Who's the toughest nut in the room? We're about to find out!`,
@@ -659,7 +702,7 @@ function renderAdmin(){
       <div class="brand">${nutcracker()}<h1 class="logo">The Gamboa Games</h1></div>
       <a class="btn red" href="#tv" target="_blank" rel="noopener">📺 Open TV View</a>
       <span id="sync" data-s="${MODE === 'local' ? 'local' : 'ok'}" title="${MODE === 'local' ? 'Offline mode — saved in this browser only' : 'Live — synced'}"></span>
-      <div class="pot"><small>PRIZE POT</small><b>$${pot()}</b></div>
+      <div class="pot"><small>💰 PRIZE POT 💰</small><b>$${pot()}</b><i class="spark" style="top:8%;left:6%">✦</i><i class="spark" style="bottom:10%;right:7%;animation-delay:.9s">✦</i><i class="spark" style="top:12%;right:14%;animation-delay:.5s;font-size:.8em">✦</i></div>
     </header>
     <nav class="tabs">
       ${[['players','🎅 Players'],['games','🎮 Games'],['teams','🎁 Teams'],['points','⭐ Points'],['showdown','⚔️ Showdowns'],['settings','⚙️']]
@@ -759,10 +802,23 @@ function qbtns(attr){
   </div>`;
 }
 
+function potBar(){
+  return `<div class="card potbar">
+    <b>💰 Pot:</b><span class="amt">$${pot()}</span>
+    <span class="muted" style="flex:1;min-width:140px">${S.players.length} × $${S.buyIn} buy-in${S.bonus ? ` + $${S.bonus} extra` : ''}</span>
+    <span>Someone chipped in:</span>
+    <button class="add" data-act="potAdd" data-n="1">+$1</button>
+    <button class="add" data-act="potAdd" data-n="5">+$5</button>
+    <button class="add" data-act="potAdd" data-n="10">+$10</button>
+    <input class="field" type="number" id="potCustom" data-keep placeholder="$" style="width:70px;padding:7px 8px">
+    ${S.bonus ? `<button class="btn sm ghost" data-act="potAdd" data-n="-1" title="Take $1 back out">−$1</button>` : ''}
+  </div>`;
+}
 function viewPoints(){
   const sorted = S.players.slice().sort((a,b) => (b.points||0) - (a.points||0));
   return `
   ${S.games.length ? '' : `<div class="card" style="margin-bottom:14px;padding:12px 16px">Tip: add your games in the <b>🎮 Games</b> tab so you can pick what's being played.</div>`}
+  ${potBar()}
   <div class="cols">
     <div class="card">
       ${S.teams.length ? `<h2>Award a whole team</h2>
@@ -896,6 +952,7 @@ function viewSettings(){
   return `
   <div class="card" style="display:flex;flex-direction:column;gap:16px">
     <div class="row"><b>Buy-in per player ($):</b><input class="field" type="number" id="buyIn" value="${S.buyIn}" style="width:100px"></div>
+    <div class="row"><b>Extra chipped into the pot ($):</b><input class="field" type="number" id="bonusIn" value="${S.bonus || 0}" style="width:100px"><span class="muted">Pot total: $${pot()}</span></div>
     <div class="row">
       <button class="btn" data-act="export">💾 Download Backup</button>
       <label class="btn">📂 Restore Backup<input type="file" accept=".json" id="importFile" hidden></label>
@@ -970,6 +1027,7 @@ document.addEventListener('click', async e => {
     if (ids.length < 2) return alert('Pick at least 2 players.');
     startMatch('koth', kothShuffle ? shuffle(ids) : ids, Number(document.getElementById('kPts').value) || 0, curGame()?.name || '');
   }
+  if (act === 'potAdd'){ const n = Number(t.dataset.n); mutate(S => { S.bonus = Math.max(0, (Number(S.bonus) || 0) + n); }); }
   if (act === 'mWin') matchWin(t.dataset.side);
   if (act === 'mUndo') undoMatch();
   if (act === 'mClose') mutate(S => { S.match = null; });
@@ -1019,6 +1077,7 @@ document.addEventListener('keydown', e => {
   if (IS_TV) return;
   if (e.key === 'Enter' && e.target.id === 'newName') addPlayer();
   if (e.key === 'Enter' && e.target.id === 'newGameName') addGame();
+  if (e.key === 'Enter' && e.target.id === 'potCustom'){ const n = Math.round(Number(e.target.value)); e.target.value = ''; if (n) mutate(S => { S.bonus = Math.max(0, (Number(S.bonus) || 0) + n); }); }
   if (e.key === 'Enter' && e.target.dataset.custom !== undefined){
     const v = Number(e.target.value);
     if (v){ const el = e.target; el.value = ''; el.blur(); award(el.dataset.team ? teamMembers(el.dataset.team) : [el.dataset.pid], v); }
@@ -1031,6 +1090,7 @@ document.addEventListener('change', async e => {
   const el = e.target;
   if (el.id === 'gameSel') setCurrentGame(el.value, false);
   if (el.id === 'kShuffle'){ kothShuffle = el.checked; render(); }
+  if (el.id === 'bonusIn'){ const b = Math.max(0, Math.round(Number(el.value) || 0)); mutate(S => { S.bonus = b; }); }
   if (el.id === 'buyIn'){ const b = Math.max(0, Number(el.value) || 0); mutate(S => { S.buyIn = b; }); }
   if (el.dataset.tname){ const id = el.dataset.tname, n = el.value.trim(); if (n) mutate(S => { const t = S.teams.find(x => x.id === id); if (t) t.name = n; }); }
   if (el.dataset.tcolor){ const id = el.dataset.tcolor, c = el.value; mutate(S => { const t = S.teams.find(x => x.id === id); if (t) t.color = c; }); }
@@ -1100,7 +1160,7 @@ function renderTV(){
         <div class="tvhead">
           <h1 class="logo">The Gamboa Games</h1>
           <div class="np" id="np"></div>
-          <div class="pot"><small>PRIZE POT</small><b id="tvPot"></b></div>
+          <div class="pot" id="potBox"><small>💰 PRIZE POT 💰</small><b id="tvPot"></b><i class="spark" style="top:8%;left:6%">✦</i><i class="spark" style="bottom:10%;right:7%;animation-delay:.9s">✦</i><i class="spark" style="top:12%;right:14%;animation-delay:.5s;font-size:.8em">✦</i></div>
         </div>
         <div class="tvbody">
           <div class="board" id="board"></div>
@@ -1113,7 +1173,7 @@ function renderTV(){
       <div class="tvctl"><button class="btn sm" onclick="document.documentElement.requestFullscreen?.()">⛶ Fullscreen</button></div>`;
   }
   renderNowPlaying();
-  document.getElementById('tvPot').textContent = '$' + pot();
+  renderPot();
   renderBoard();
   renderTeamsPanel();
   checkEvents();
@@ -1174,11 +1234,15 @@ function renderBoard(){
     el.classList.remove('r1','r2','r3');
     if (pts > 0 && rank <= 3) el.classList.add('r' + rank);
 
-    const medal = pts > 0 ? ({1:'🥇',2:'🥈',3:'🥉'})[rank] : null;
+    const medal = pts > 0 && rank <= 3;
     const rk = el.querySelector('.rank');
-    rk.style.width = rowH * 0.55 + 'px';
-    rk.style.fontSize = (medal ? fs * 1.5 : fs * 1.1) + 'px';
-    rk.textContent = medal || rank;
+    rk.style.width = rowH * 0.62 + 'px';
+    rk.style.fontSize = fs * 1.1 + 'px';
+    const rkKey = medal ? 'm' + rank : 'n' + rank;
+    if (rk.dataset.k !== rkKey){
+      rk.dataset.k = rkKey;
+      rk.innerHTML = medal ? `<span class="medal m${rank}">${rank}<i class="s1">✦</i><i class="s2">✦</i>${rank === 1 ? '<i class="s3">✦</i>' : ''}</span>` : rank;
+    }
 
     const avSize = rowH * 0.78;
     const avKey = JSON.stringify(avOf(p)) + p.name + avSize;
@@ -1321,6 +1385,45 @@ function showReveal(){
     }
   }, 2200 + i * step)));
   say(`Drumroll please… let's see who's teaming up!`);
+}
+
+/* ---- prize pot on the TV: counts up and celebrates when it grows ---- */
+let shownPot = null;
+function renderPot(){
+  const el = document.getElementById('tvPot'), box = document.getElementById('potBox'), v = pot();
+  if (shownPot === null || v === shownPot){ shownPot = v; el.textContent = '$' + v; return; }
+  const from = shownPot, start = performance.now();
+  shownPot = v;
+  (function step(now){
+    const k = Math.min(1, (now - start) / 900);
+    el.textContent = '$' + Math.round(from + (v - from) * (1 - Math.pow(1 - k, 3)));
+    if (k < 1 && shownPot === v) requestAnimationFrame(step);
+  })(start);
+  if (v > from){
+    box.classList.remove('cha'); void box.offsetWidth; box.classList.add('cha');
+    moneyRain(v - from >= 5 ? 40 : 22);
+    say(pick([
+      `Cha-ching! The pot just got fatter! Who's next?`,
+      `Ho ho! Now THAT's the Christmas spirit! Anybody gonna match that?`,
+      `More money in the pot! Don't let them out-generous you!`,
+      `Oh, somebody's feeling festive! Keep it coming!`,
+      `The pot grows! I can hear it jingling from here!`,
+    ]));
+  }
+}
+function moneyRain(n){
+  for (let i = 0; i < n; i++){
+    const c = document.createElement('div');
+    c.className = 'money';
+    c.textContent = pick(['💵','💵','💰','🪙']);
+    c.style.left = Math.random() * 100 + 'vw';
+    c.style.setProperty('--rot', (Math.random() * 720 - 360) + 'deg');
+    c.style.setProperty('--dx', (Math.random() * 20 - 10) + 'vw');
+    c.style.animationDuration = 2.4 + Math.random() * 2 + 's';
+    c.style.animationDelay = Math.random() * .8 + 's';
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 5500);
+  }
 }
 
 /* ---- showdown arena (stays on screen while S.match exists) ---- */
